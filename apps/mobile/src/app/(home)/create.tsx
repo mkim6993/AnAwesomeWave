@@ -9,6 +9,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import TitleText from '@/components/ui/TitleText';
 import ComButton from '@/components/ui/ComButton';
 import LoadingIsland from '@/components/ui/LoadingIsland';
+import SafeScreen from '@/components/ui/SafeScreen';
 
 // icons
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
@@ -77,7 +78,8 @@ export default function CreateScreen() {
   const createAllowed = !createPartyMutation.isPending && partyName.length > 0;
 
   return (
-    <View style={styles.container}>
+    <SafeScreen edges={['top']}>
+      <View style={styles.container}>
       {/* Name */}
       <View style={styles.formContainer}>
         <TitleText variant="h3">Party Name:</TitleText>
@@ -151,7 +153,8 @@ export default function CreateScreen() {
         />
       </View>
       <LoadingIsland visible={createPartyMutation.isPending} />
-    </View>
+      </View>
+    </SafeScreen>
   );
 }
 

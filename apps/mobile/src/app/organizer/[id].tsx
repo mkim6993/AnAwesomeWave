@@ -9,6 +9,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import TitleText from '@/components/ui/TitleText';
 import ComButton from '@/components/ui/ComButton';
 import LoadingIsland from '@/components/ui/LoadingIsland';
+import SafeScreen from '@/components/ui/SafeScreen';
 
 import OverlayContainer from '@/components/ui/OverlayContainer';
 import ShareSection from '@/components/ui/ShareSection';
@@ -77,7 +78,8 @@ export default function PartyOrganizerViewScreen() {
   const partyData = data?.party;
 
   return (
-    <View style={styles.container}>
+    <SafeScreen edges={['top', 'bottom']}>
+      <View style={styles.container}>
       {/* Party Name */}
       <View style={styles.formContainer}>
         <TitleText variant="h3">Party Name:</TitleText>
@@ -144,7 +146,8 @@ export default function PartyOrganizerViewScreen() {
 
       {/* Loading Island for End Party */}
       <LoadingIsland visible={endPartyMutation.isPending} />
-    </View>
+      </View>
+    </SafeScreen>
   );
 }
 

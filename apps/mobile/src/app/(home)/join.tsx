@@ -10,6 +10,7 @@ import TitleText from '@/components/ui/TitleText';
 import ComButton from '@/components/ui/ComButton';
 import PartyItem from '@/components/board/PartyItem';
 import LoadingIsland from '@/components/ui/LoadingIsland';
+import SafeScreen from '@/components/ui/SafeScreen';
 
 // icons
 import { FontAwesome6 } from '@expo/vector-icons';
@@ -50,7 +51,8 @@ export default function JoinScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeScreen edges={['top']}>
+      <View style={styles.container}>
       {/* Top Section - Join Code Input with Paste and Search buttons */}
       <View style={styles.formContainer}>
         <TitleText variant="h3">Join Code:</TitleText>
@@ -109,7 +111,8 @@ export default function JoinScreen() {
           ) : null}
         </View>
       )}
-    </View>
+      </View>
+    </SafeScreen>
   );
 }
 

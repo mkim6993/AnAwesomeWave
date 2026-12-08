@@ -11,6 +11,7 @@ import { useUserParties } from '@/api/queries';
 // components
 import LoadingIndicator from '@/components/ui/LoadingIndicator';
 import PartyItem from '@/components/board/PartyItem';
+import SafeScreen from '@/components/ui/SafeScreen';
 
 export default function BoardScreen() {
   const { userId } = useAuth();
@@ -35,26 +36,31 @@ export default function BoardScreen() {
   // Show loading state on initial load
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <LoadingIndicator />
-        {/* <LoadingIsland/> */}
-      </View>
+      <SafeScreen edges={['top']}>
+        <View style={[styles.container, styles.centered]}>
+          <LoadingIndicator />
+          {/* <LoadingIsland/> */}
+        </View>
+      </SafeScreen>
     );
   }
 
   // Show error state
   if (error) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <Text style={styles.errorText}>Failed to load parties</Text>
-        <Text style={styles.errorSubtext}>{error.message}</Text>
-        <Button title="Retry" onPress={() => refetch()} />
-      </View>
+      <SafeScreen edges={['top']}>
+        <View style={[styles.container, styles.centered]}>
+          <Text style={styles.errorText}>Failed to load parties</Text>
+          <Text style={styles.errorSubtext}>{error.message}</Text>
+          <Button title="Retry" onPress={() => refetch()} />
+        </View>
+      </SafeScreen>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeScreen edges={['top']}>
+      <View style={styles.container}>
       <ScrollView
         style={{ width: '100%', gap: 10 }}
         refreshControl={
@@ -138,7 +144,8 @@ export default function BoardScreen() {
           />
         </View> */}
       </ScrollView>
-    </View>
+      </View>
+    </SafeScreen>
   );
 }
 

@@ -10,6 +10,7 @@ import { useJoinParty } from '@/api/queries';
 // components
 import TitleText from '@/components/ui/TitleText';
 import ComButton from '@/components/ui/ComButton';
+import SafeScreen from '@/components/ui/SafeScreen';
 
 import LoadingIsland from '@/components/ui/LoadingIsland';
 
@@ -59,7 +60,8 @@ export default function InviteScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeScreen edges={['top', 'bottom']}>
+      <View style={styles.container}>
       <View style={styles.loadingIslandContainer}>
         <LoadingIsland visible={joinPartyMutation.isPending} />
       </View>
@@ -125,7 +127,8 @@ export default function InviteScreen() {
           />
         </View>
       </View>
-    </View>
+      </View>
+    </SafeScreen>
   );
 }
 

@@ -7,6 +7,7 @@ import { usePartyWebSocket } from '@/hooks/useWebSocket';
 import { useAuth } from '@/providers/AuthProvider';
 
 // components
+import SafeScreen from '@/components/ui/SafeScreen';
 import TitleText from '@/components/ui/TitleText';
 import ComButton from '@/components/ui/ComButton';
 import EffectItem from '@/components/organizer/EffectItem';
@@ -47,104 +48,106 @@ const LightController = () => {
     return () => {
       disconnect();
     };
-  }, []);
+  }, [connect, disconnect]);
 
   return (
-    <View style={styles.container}>
-      {/* Back Button */}
-      <ComButton
-        text="< leave controller"
-        textColor="black"
-        textSizeVariant="h3"
-        hasContainer={false}
-        onPress={goBack}
-      />
-
-      {/* Title */}
-      <View style={styles.formContainer}>
-        <TitleText variant="h1">Lighting Controller</TitleText>
-        <TitleText variant="h3">party: {partyName}</TitleText>
-      </View>
-
-      {/* Stop Button */}
-      <View style={styles.formContainer}>
+    <SafeScreen>
+      <View style={styles.container}>
+        {/* Back Button */}
         <ComButton
-          text="CLEAR"
-          textColor="white"
-          textSizeVariant="h2"
-          backgroundColor="#FF0000"
-          onPress={() => handleEffectPress('operator', 'clear')}
+          text="< leave controller"
+          textColor="black"
+          textSizeVariant="h3"
+          hasContainer={false}
+          onPress={goBack}
         />
+
+        {/* Title */}
+        <View style={styles.formContainer}>
+          <TitleText variant="h1">Lighting Controller</TitleText>
+          <TitleText variant="h3">party: {partyName}</TitleText>
+        </View>
+
+        {/* Stop Button */}
+        <View style={styles.formContainer}>
+          <ComButton
+            text="CLEAR"
+            textColor="white"
+            textSizeVariant="h2"
+            backgroundColor="#FF0000"
+            onPress={() => handleEffectPress('operator', 'clear')}
+          />
+        </View>
+
+        {/* Scrollable Effects List */}
+        <ScrollView style={styles.scrollContainer}>
+          {/* Solid Colors Section */}
+          <View style={styles.formContainer}>
+            <TitleText variant="h3">solid colors</TitleText>
+            <View style={styles.effectsGrid}>
+              <EffectItem
+                label="#84FF32"
+                solidColor="#84FF32"
+                onPress={() => handleEffectPress('solid', '#84FF32')}
+              />
+              <EffectItem
+                label="#FF87DF"
+                solidColor="#FF87DF"
+                onPress={() => handleEffectPress('solid', '#FF87DF')}
+              />
+              <EffectItem
+                label="#2ffae2"
+                solidColor="#2ffae2"
+                onPress={() => handleEffectPress('solid', '#2ffae2')}
+              />
+              <EffectItem
+                label="#ff3939"
+                solidColor="#ff3939"
+                onPress={() => handleEffectPress('solid', '#ff3939')}
+              />
+              <EffectItem
+                label="#ffff62"
+                solidColor="#ffff62"
+                onPress={() => handleEffectPress('solid', '#ffff62')}
+              />
+              <EffectItem
+                label="#9D00FF"
+                solidColor="#9D00FF"
+                onPress={() => handleEffectPress('solid', '#9D00FF')}
+              />
+            </View>
+          </View>
+
+          {/* Group Effects Section */}
+          <View style={styles.formContainer}>
+            <TitleText variant="h3">group effects</TitleText>
+            <View style={styles.effectsGrid}>
+              <EffectItem
+                label="Twinkle"
+                solidColor="#FF6B6B"
+                onPress={() => handleEffectPress('group', 'twinkle')}
+              >
+                <TwinklePreview />
+              </EffectItem>
+            </View>
+          </View>
+
+          {/* Individual Effects Section */}
+          <View style={styles.formContainer}>
+            <TitleText variant="h3">individual effects</TitleText>
+            <View style={styles.effectsGrid}>
+              <EffectItem
+                label="Rainbow"
+                solidColor="#FFD93D"
+                onPress={() => handleEffectPress('individual', 'rainbow')}
+              >
+                <RainbowPreview durationPerColor={50} />
+              </EffectItem>
+            </View>
+          </View>
+        </ScrollView>
       </View>
-
-      {/* Scrollable Effects List */}
-      <ScrollView style={styles.scrollContainer}>
-        {/* Solid Colors Section */}
-        <View style={styles.formContainer}>
-          <TitleText variant="h3">solid colors</TitleText>
-          <View style={styles.effectsGrid}>
-            <EffectItem
-              label="#84FF32"
-              solidColor="#84FF32"
-              onPress={() => handleEffectPress('solid', '#84FF32')}
-            />
-            <EffectItem
-              label="#FF87DF"
-              solidColor="#FF87DF"
-              onPress={() => handleEffectPress('solid', '#FF87DF')}
-            />
-            <EffectItem
-              label="#2ffae2"
-              solidColor="#2ffae2"
-              onPress={() => handleEffectPress('solid', '#2ffae2')}
-            />
-            <EffectItem
-              label="#ff3939"
-              solidColor="#ff3939"
-              onPress={() => handleEffectPress('solid', '#ff3939')}
-            />
-            <EffectItem
-              label="#ffff62"
-              solidColor="#ffff62"
-              onPress={() => handleEffectPress('solid', '#ffff62')}
-            />
-            <EffectItem
-              label="#9D00FF"
-              solidColor="#9D00FF"
-              onPress={() => handleEffectPress('solid', '#9D00FF')}
-            />
-          </View>
-        </View>
-
-        {/* Group Effects Section */}
-        <View style={styles.formContainer}>
-          <TitleText variant="h3">group effects</TitleText>
-          <View style={styles.effectsGrid}>
-            <EffectItem
-              label="Twinkle"
-              solidColor="#FF6B6B"
-              onPress={() => handleEffectPress('group', 'twinkle')}
-            >
-              <TwinklePreview />
-            </EffectItem>
-          </View>
-        </View>
-
-        {/* Individual Effects Section */}
-        <View style={styles.formContainer}>
-          <TitleText variant="h3">individual effects</TitleText>
-          <View style={styles.effectsGrid}>
-            <EffectItem
-              label="Rainbow"
-              solidColor="#FFD93D"
-              onPress={() => handleEffectPress('individual', 'rainbow')}
-            >
-              <RainbowPreview durationPerColor={50} />
-            </EffectItem>
-          </View>
-        </View>
-      </ScrollView>
-    </View>
+    </SafeScreen>
   );
 };
 

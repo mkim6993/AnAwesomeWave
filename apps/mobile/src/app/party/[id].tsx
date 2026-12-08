@@ -2,6 +2,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { StyleSheet, View, Pressable, useWindowDimensions } from 'react-native';
 import { useState, useEffect } from 'react';
 import { Feather, FontAwesome6 } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Query
 import { useAuth } from '@/providers/AuthProvider';
@@ -23,6 +24,7 @@ export default function PartyScreen() {
   const { userId } = useAuth();
   const { id, isPreview } = useLocalSearchParams<{ id: string; isPreview?: string }>();
   const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const { data, isLoading } = useParty(id);
   const { connect, disconnect, lastLightEvent } = usePartyWebSocket(partyWSURL, id, userId);
@@ -33,6 +35,7 @@ export default function PartyScreen() {
 
   // Derive backdrop color from isPlaying and lastLightEvent instead of using effect
   const backdrop = (() => {
+    console.log('backdrop')
     if (!isPlaying) return 'gray';
 
     if (lastLightEvent) {
@@ -94,7 +97,7 @@ export default function PartyScreen() {
     return () => {
       disconnect();
     };
-  }, []);
+  }, [connect, disconnect]);
 
   if (isLoading)
     return (
@@ -112,6 +115,7 @@ export default function PartyScreen() {
           width: '100%',
           justifyContent: 'center',
           alignItems: 'center',
+          paddingTop: insets.top,
         }}
       >
         {isPreview && (
@@ -131,7 +135,15 @@ export default function PartyScreen() {
           </View>
         )}
         {/* Top Center Lock Button */}
-        <View style={[styles.lockButton]}>
+        <View
+          style={[
+            styles.lockButton,
+            {
+              top: insets.top + 10,
+              opacity: isLocked ? .5 : 1
+            }
+          ]}
+        >
           <Pressable
             onLongPress={handleLockPress}
             delayLongPress={500}
@@ -140,9 +152,9 @@ export default function PartyScreen() {
             <FontAwesome6
               name={isLocked ? 'lock' : 'lock-open'}
               size={24}
-              color={isLocked ? 'white' : 'gray'}
+              color={'white'}
             />
-            <TitleText variant="h3" color={isLocked ? 'white' : 'gray'}>
+            <TitleText variant="h3" color={'white'}>
               {isLocked ? 'hold to unlock' : 'hold to lock'}
             </TitleText>
           </Pressable>
@@ -165,6 +177,14 @@ export default function PartyScreen() {
             color={isLocked ? '#666' : 'white'}
           />
         </Pressable>
+        {!isPlaying && (
+          <TitleText
+            variant="h3"
+            color='black'
+          >
+            press Play to join the party
+          </TitleText>
+        )}
         {/* <View>
           <Button
             title='help'
@@ -257,7 +277,6 @@ const styles = StyleSheet.create({
   },
   lockButton: {
     position: 'absolute',
-    top: 10,
     alignSelf: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     borderRadius: 12,

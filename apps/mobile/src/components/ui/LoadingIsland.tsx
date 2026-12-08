@@ -1,4 +1,4 @@
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
 import LoadingIndicator from './LoadingIndicator';
 
@@ -13,8 +13,6 @@ const LoadingIsland = ({
   size = 'large',
   visible = true,
 }: LoadingIndicatorProps) => {
-  const { height, width } = useWindowDimensions();
-
   return (
     <View
       style={[
