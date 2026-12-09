@@ -8,6 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/providers/AuthProvider';
 import { useParty } from '@/api/queries/party';
 import { usePartyWebSocket } from '@/hooks/useWebSocket';
+import { useTimeline } from '@/providers/TimelineProvider';
+
+// Timeline Effects
+import {
+  twinkleEffect,
+  pulseEffect,
+  strobeEffect,
+  waveEffect,
+  rainbowEffect,
+  createSolidColor,
+} from '@/timeline/effects';
+import Display from '@/components/Display';
 
 // Components
 import TitleText from '@/components/ui/TitleText';
@@ -28,30 +40,11 @@ export default function PartyScreen() {
 
   const { data, isLoading } = useParty(id);
   const { connect, disconnect, lastLightEvent } = usePartyWebSocket(partyWSURL, id, userId);
+  const { controller } = useTimeline();
 
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isUserPlaying, setIsUserPlaying] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
-
-  // Derive backdrop color from isPlaying and lastLightEvent instead of using effect
-  const backdrop = (() => {
-    console.log('backdrop')
-    if (!isPlaying) return 'gray';
-
-    if (lastLightEvent) {
-      if (lastLightEvent.group === 'solid') {
-        return lastLightEvent.name;
-      } else if (lastLightEvent.group === 'group' && lastLightEvent.name === 'twinkle') {
-        return 'black';
-      } else if (lastLightEvent.group === 'individual' && lastLightEvent.name === 'rainbow') {
-        // @TODO
-        return 'gray';
-      } else if (lastLightEvent.group === 'operator' && lastLightEvent.name === 'clear') {
-        return 'gray';
-      }
-    }
-    return 'gray';
-  })();
 
   const goToBoard = () => {
     router.replace('/');
@@ -69,7 +62,12 @@ export default function PartyScreen() {
 
   const togglePlayPause = () => {
     if (!isLocked) {
-      setIsPlaying(!isPlaying);
+      if (isUserPlaying) {
+        controller.mute();
+      } else {
+        controller.unmute();
+      }
+      setIsUserPlaying(!isUserPlaying);
     }
   };
 
@@ -91,6 +89,37 @@ export default function PartyScreen() {
     setIsLocked(!isLocked);
   };
 
+  // Handle incoming WebSocket light events (Requirements 8.2-8.6)
+  useEffect(() => {
+    // Return early if no event received
+    if (!lastLightEvent) return;
+
+    // Map WebSocket events to timeline instructions
+    if (lastLightEvent.group === 'solid') {
+      // Solid color: infinite static block (Requirement 8.2)
+      controller.loadInstructions(createSolidColor(lastLightEvent.name));
+    } else if (lastLightEvent.name === 'twinkle') {
+      // Twinkle effect (Requirement 8.3)
+      controller.loadInstructions(twinkleEffect);
+    } else if (lastLightEvent.name === 'pulse') {
+      // Pulse effect (Requirement 8.4)
+      controller.loadInstructions(pulseEffect);
+    } else if (lastLightEvent.name === 'strobe') {
+      // Strobe effect (Requirement 8.5)
+      controller.loadInstructions(strobeEffect);
+    } else if (lastLightEvent.name === 'wave') {
+      // Wave effect (Requirement 8.6)
+      controller.loadInstructions(waveEffect);
+    } else if (lastLightEvent.name === 'rainbow') {
+      // Rainbow effect
+      controller.loadInstructions(rainbowEffect);
+    } else if (lastLightEvent.name === 'clear') {
+      // Clear effect: stop timeline and show gray
+      controller.stop();
+
+    }
+  }, [lastLightEvent, controller]);
+
   useEffect(() => {
     if (isPreview === 'true') return;
     connect();
@@ -98,6 +127,18 @@ export default function PartyScreen() {
       disconnect();
     };
   }, [connect, disconnect]);
+
+  // Initialize controller to muted state on mount (default paused behavior)
+  useEffect(() => {
+    controller.mute();
+  }, [controller]);
+
+  // Cleanup timeline on unmount (Requirement 8.10)
+  useEffect(() => {
+    return () => {
+      controller.stop();
+    };
+  }, [controller]);
 
   if (isLoading)
     return (
@@ -108,32 +149,24 @@ export default function PartyScreen() {
 
   return (
     <View style={styles.container}>
-      <View
-        style={{
-          backgroundColor: backdrop,
-          flex: 1,
-          width: '100%',
-          justifyContent: 'center',
-          alignItems: 'center',
-          paddingTop: insets.top,
-        }}
-      >
-        {isPreview && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 10,
-              left: 10,
-            }}
-          >
-            <ComButton
-              text="RETURN"
-              textSizeVariant="h3"
-              textColor="black"
-              onPress={returnToCreate}
-            />
-          </View>
-        )}
+      <Display>
+        <View style={{ paddingTop: insets.top, flex: 1, width: '100%' }}>
+          {isPreview && (
+            <View
+              style={{
+                position: 'absolute',
+                top: 10,
+                left: 10,
+              }}
+            >
+              <ComButton
+                text="RETURN"
+                textSizeVariant="h3"
+                textColor="black"
+                onPress={returnToCreate}
+              />
+            </View>
+          )}
         {/* Top Center Lock Button */}
         <View
           style={[
@@ -161,36 +194,32 @@ export default function PartyScreen() {
         </View>
 
         {/* Center Play/Pause Button */}
-        <Pressable
-          style={[
-            styles.playPauseButton,
-            {
-              opacity: isPlaying ? 0.4 : 1,
-            },
-          ]}
-          onPress={togglePlayPause}
-          disabled={isLocked}
-        >
-          <FontAwesome6
-            name={isPlaying ? 'pause' : 'play'}
-            size={55}
-            color={isLocked ? '#666' : 'white'}
-          />
-        </Pressable>
-        {!isPlaying && (
-          <TitleText
-            variant="h3"
-            color='black'
+        <View style={styles.playPauseContainer}>
+          <Pressable
+            style={[
+              styles.playPauseButton,
+              {
+                opacity: isUserPlaying ? 0.4 : 1,
+              },
+            ]}
+            onPress={togglePlayPause}
+            disabled={isLocked}
           >
-            press Play to join the party
-          </TitleText>
-        )}
-        {/* <View>
-          <Button
-            title='help'
-            onPress={printHelp}
-          />
-        </View> */}
+            <FontAwesome6
+              name={isUserPlaying ? 'pause' : 'play'}
+              size={55}
+              color={isLocked ? '#666' : 'white'}
+            />
+          </Pressable>
+          {!isUserPlaying && (
+            <TitleText
+              variant="h3"
+              color='black'
+            >
+              press Play to join the party
+            </TitleText>
+          )}
+        </View>
       </View>
 
       {/* Bottom Overlay */}
@@ -198,7 +227,7 @@ export default function PartyScreen() {
         style={[
           styles.bottomOverlay,
           {
-            backgroundColor: isPlaying ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.55)',
+            backgroundColor: isUserPlaying ? 'rgba(0, 0, 0, 0.1)' : 'rgba(0, 0, 0, 0.55)',
           },
         ]}
       >
@@ -208,7 +237,7 @@ export default function PartyScreen() {
         <Marquee
           texts={[data?.party?.name || 'Party', `SHARE CODE: ${data?.party?.joinCode || '---'}`]}
           fontSize={32}
-          color={isPlaying ? 'rgba(0, 0, 0, 0.4)' : 'white'}
+          color={isUserPlaying ? 'rgba(0, 0, 0, 0.4)' : 'white'}
           direction="left"
           containerDimensions={{ width: screenWidth * 0.8, height: 50 }}
           flowSpeed={100}
@@ -265,6 +294,7 @@ export default function PartyScreen() {
           />
         </View>
       </OverlayContainer>
+      </Display>
     </View>
   );
 }
@@ -292,6 +322,16 @@ const styles = StyleSheet.create({
   },
   lockButtonInner: {
     alignItems: 'center',
+  },
+  playPauseContainer: {
+    position: 'absolute',
+    top: '50%',
+    alignSelf: 'center',
+    // left: '50%',
+    // transform: [{ translateX: -20 }, { translateY: -20 }],
+    // backgroundColor: 'green',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   playPauseButton: {
     padding: 20,

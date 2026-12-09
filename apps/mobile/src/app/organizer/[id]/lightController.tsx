@@ -13,6 +13,9 @@ import ComButton from '@/components/ui/ComButton';
 import EffectItem from '@/components/organizer/EffectItem';
 import TwinklePreview from '@/components/organizer/effectPreviews/TwinklePreview';
 import RainbowPreview from '@/components/organizer/effectPreviews/RainbowPreview';
+import PulsePreview from '@/components/organizer/effectPreviews/PulsePreview';
+import WavePreview from '@/components/organizer/effectPreviews/WavePreview';
+import StrobePreview from '@/components/organizer/effectPreviews/StrobePreview';
 
 const partyURL = process.env.EXPO_PUBLIC_WS_URL;
 
@@ -129,6 +132,27 @@ const LightController = () => {
               >
                 <TwinklePreview />
               </EffectItem>
+              <EffectItem
+                label="Pulse"
+                solidColor="#FF3366"
+                onPress={() => handleEffectPress('group', 'pulse')}
+              >
+                <PulsePreview color="red" duration={1000} />
+              </EffectItem>
+              <EffectItem
+                label="Wave"
+                solidColor="#33CCFF"
+                onPress={() => handleEffectPress('group', 'wave')}
+              >
+                <WavePreview durationPerColor={2000} />
+              </EffectItem>
+              <EffectItem
+                label="Strobe"
+                solidColor="#FFFFFF"
+                onPress={() => handleEffectPress('group', 'strobe')}
+              >
+                <StrobePreview duration={300} />
+              </EffectItem>
             </View>
           </View>
 
@@ -141,7 +165,7 @@ const LightController = () => {
                 solidColor="#FFD93D"
                 onPress={() => handleEffectPress('individual', 'rainbow')}
               >
-                <RainbowPreview durationPerColor={50} />
+                <RainbowPreview durationPerColor={200} />
               </EffectItem>
             </View>
           </View>

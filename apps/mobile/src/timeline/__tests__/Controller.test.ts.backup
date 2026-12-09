@@ -1,0 +1,169 @@
+/**
+ * Controller Unit Tests
+ *
+ * Tests the Controller class in isolation using mocked EventLoop.
+ * Validates playback control methods, mute functionality, and state subscription.
+ */
+
+import { Controller } from '../Controller';
+import { EventLoop } from '../EventLoop';
+import type { Instructions, TimelineState } from '../types';
+
+// Mock EventLoop
+jest.mock('../EventLoop');
+
+describe('Controller', () => {
+  let controller: Controller;
+  let mockEventLoop: jest.Mocked<EventLoop>;
+
+  const mockInstructions: Instructions = {
+    id: 'test-effect',
+    sequence: [
+      { color: 'red', duration: 1000, isTransition: false },
+      { color: 'blue', duration: 1000, isTransition: true },
+    ],
+    loop: true,
+  };
+
+  const mockState: TimelineState = {
+    isPlaying: false,
+    currentBlockIndex: 0,
+    currentBlock: null,
+    previousBlock: null,
+    elapsedInBlock: 0,
+    loopCount: 0,
+    progress: 0,
+    isMuted: false,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    
+    // Create mock EventLoop instance
+    mockEventLoop = {
+      loadSequence: jest.fn(),
+      play: jest.fn(),
+      pause: jest.fn(),
+      stop: jest.fn(),
+      getCurrentState: jest.fn(() => ({ ...mockState })),
+    } as any;
+
+    // Mock EventLoop constructor to return our mock
+    (EventLoop as jest.MockedClass<typeof EventLoop>).mockImplementation(
+      () => mockEventLoop
+    );
+
+    controller = new Controller();
+  });
+
+  describe('Playback Control Methods (Task 3.2)', () => {
+    describe('play()', () => {
+      it('should delegate to eventLoop.play()', () => {
+        controller.play();
+        expect(mockEventLoop.play).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('pause()', () => {
+      it('should delegate to eventLoop.pause()', () => {
+        controller.pause();
+        expect(mockEventLoop.pause).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('stop()', () => {
+      it('should call eventLoop.stop()', () => {
+        controller.stop();
+        expect(mockEventLoop.stop).toHaveBeenCalledTimes(1);
+      });
+
+      it('should set isMuted to false', () => {
+        // Set up controller in muted state
+        // Note: mute() will be implemented in Task 3.3, so we can't test full flow yet
+        // This test verifies the stop() behavior is ready
+        
+        controller.stop();
+        
+        const state = controller.getCurrentState();
+        expect(state.isMuted).toBe(false);
+      });
+
+      it('should notify listeners with updated state', () => {
+        const listener = jest.fn();
+        controller.subscribe(listener);
+
+        controller.stop();
+
+        expect(listener).toHaveBeenCalled();
+        const state = listener.mock.calls[0][0];
+        expect(state.isMuted).toBe(false);
+      });
+    });
+  });
+
+  describe('loadInstructions() - Task 3.1', () => {
+    it('should call eventLoop.loadSequence with instructions', () => {
+      controller.loadInstructions(mockInstructions);
+      expect(mockEventLoop.loadSequence).toHaveBeenCalledWith(mockInstructions);
+    });
+
+    it('should immediately call play() (auto-play behavior)', () => {
+      controller.loadInstructions(mockInstructions);
+      expect(mockEventLoop.play).toHaveBeenCalled();
+    });
+
+    it('should call play() after loadSequence (order matters)', () => {
+      const callOrder: string[] = [];
+      
+      mockEventLoop.loadSequence.mockImplementation(() => {
+        callOrder.push('loadSequence');
+      });
+      
+      mockEventLoop.play.mockImplementation(() => {
+        callOrder.push('play');
+      });
+
+      controller.loadInstructions(mockInstructions);
+
+      expect(callOrder).toEqual(['loadSequence', 'play']);
+    });
+  });
+
+  describe('State Access', () => {
+    it('should return current state with isMuted merged', () => {
+      const state = controller.getCurrentState();
+      
+      expect(state).toHaveProperty('isPlaying');
+      expect(state).toHaveProperty('currentBlockIndex');
+      expect(state).toHaveProperty('isMuted');
+      expect(state.isMuted).toBe(false);
+    });
+  });
+
+  describe('State Subscription', () => {
+    it('should allow subscribing to state changes', () => {
+      const listener = jest.fn();
+      const unsubscribe = controller.subscribe(listener);
+
+      expect(typeof unsubscribe).toBe('function');
+    });
+
+    it('should return unsubscribe function that removes listener', () => {
+      const listener = jest.fn();
+      const unsubscribe = controller.subscribe(listener);
+
+      // Trigger state change
+      controller.stop();
+      expect(listener).toHaveBeenCalledTimes(1);
+
+      // Unsubscribe
+      unsubscribe();
+
+      // Trigger another state change
+      controller.stop();
+      
+      // Listener should not be called again
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+  });
+});

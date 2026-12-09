@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 interface RainbowPreviewProps {
-  durationPerColor?: number; // Duration in milliseconds for each color
+  durationPerColor?: number;
 }
 
-const RainbowPreview = ({ durationPerColor = 500 }: RainbowPreviewProps) => {
-  const [currentColorIndex, setCurrentColorIndex] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+const RainbowPreview = ({ durationPerColor = 200 }: RainbowPreviewProps) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   // Neon rainbow colors
   const rainbowColors = [
@@ -22,16 +21,11 @@ const RainbowPreview = ({ durationPerColor = 500 }: RainbowPreviewProps) => {
   ];
 
   useEffect(() => {
-    // Cycle through colors
-    intervalRef.current = setInterval(() => {
-      setCurrentColorIndex((prevIndex) => (prevIndex + 1) % rainbowColors.length);
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % rainbowColors.length);
     }, durationPerColor);
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
+    return () => clearInterval(interval);
   }, [durationPerColor, rainbowColors.length]);
 
   return (
@@ -39,7 +33,7 @@ const RainbowPreview = ({ durationPerColor = 500 }: RainbowPreviewProps) => {
       style={[
         styles.container,
         {
-          backgroundColor: rainbowColors[currentColorIndex],
+          backgroundColor: rainbowColors[currentIndex],
         },
       ]}
     />
