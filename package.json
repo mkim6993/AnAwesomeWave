@@ -7,13 +7,39 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "lint:fix": "turbo run lint:fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky",
+    "ci:local": "./scripts/ci-local.sh"
   },
   "devDependencies": {
+    "eslint": "^9.39.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.1",
     "turbo": "latest",
     "typescript": "^5.0.0"
   },
   "engines": {
     "node": ">=18"
+  },
+  "lint-staged": {
+    "apps/mobile/**/*.{js,jsx,ts,tsx}": [
+      "bash -c 'cd apps/mobile && pnpm exec eslint --fix \"$@\"' --",
+      "prettier --write"
+    ],
+    "apps/server/**/*.{js,jsx,ts,tsx}": [
+      "bash -c 'cd apps/server && pnpm exec eslint --fix \"$@\"' --",
+      "prettier --write"
+    ],
+    "packages/shared/**/*.{js,jsx,ts,tsx}": [
+      "bash -c 'cd packages/shared && pnpm exec eslint --fix \"$@\"' --",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
   }
 }

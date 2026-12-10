@@ -1,12 +1,13 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - 'apps/*'
+  - 'packages/*'
 
 allowBuilds:
+  '@parcel/watcher': true
   '@prisma/engines': true
   esbuild: true
   prisma: true
   workerd: true
 
 minimumReleaseAgeExclude:
-  - "@noxcturnal/noxcturnal-win32-x64-msvc@0.1.11"
+  - '@noxcturnal/noxcturnal-win32-x64-msvc@0.1.11'

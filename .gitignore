@@ -72,3 +72,15 @@ dist
 .devin
 .agents
 .kiro
+
+# Kiro-generated documentation (keep README.md)
+# Root level
+/LEVELING_UP_WITH_KIRO.md
+/LINTING_GUIDE.md
+/QUICK_START_LINTING.md
+/USING_ESLINT_PRETTIER.md
+/CI_CD_README.md
+
+# Docs directory
+/docs/CI_CD_GUIDE.md
+/docs/CI_CD_SETUP_SUMMARY.md
