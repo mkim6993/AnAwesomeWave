@@ -53,64 +53,64 @@ export default function JoinScreen() {
   return (
     <SafeScreen edges={['top']}>
       <View style={styles.container}>
-      {/* Top Section - Join Code Input with Paste and Search buttons */}
-      <View style={styles.formContainer}>
-        <TitleText variant="h3">Join Code:</TitleText>
-        <View style={styles.inputRow}>
-          <TextInput
-            placeholder="enter join code"
-            placeholderTextColor={placeholderColor}
-            style={styles.textInput}
-            value={joinCode}
-            onChangeText={handleCodeChange}
-            autoCapitalize="none"
-            maxLength={6}
-          />
-          <View style={styles.buttonGroup}>
-            <Pressable onPress={handleSearch} style={styles.iconButton}>
-              <FontAwesome6 name="magnifying-glass" size={20} color="white" />
-            </Pressable>
+        {/* Top Section - Join Code Input with Paste and Search buttons */}
+        <View style={styles.formContainer}>
+          <TitleText variant="h3">Join Code:</TitleText>
+          <View style={styles.inputRow}>
+            <TextInput
+              placeholder="enter join code"
+              placeholderTextColor={placeholderColor}
+              style={styles.textInput}
+              value={joinCode}
+              onChangeText={handleCodeChange}
+              autoCapitalize="none"
+              maxLength={6}
+            />
+            <View style={styles.buttonGroup}>
+              <Pressable onPress={handleSearch} style={styles.iconButton}>
+                <FontAwesome6 name="magnifying-glass" size={20} color="white" />
+              </Pressable>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Middle Section - Party Display or Not Found */}
-      {searchPerformed && (
-        <View style={styles.partyDisplayContainer}>
-          {isLoading ? (
-            <View style={styles.searchVisualContainer}>
-              <LoadingIsland visible={true} />
-              <TitleText variant="h3">
-                <samp></samp>searching...
-              </TitleText>
-            </View>
-          ) : error ? (
-            <View style={styles.notFoundContainer}>
-              <TitleText variant="h1">Party Not Found</TitleText>
-              <TitleText variant="h3">Check the code and try again</TitleText>
-            </View>
-          ) : data?.party ? (
-            <>
-              <PartyItem
-                title={data.party.name}
-                message={data.party.joinCode}
-                backgroundColor="#84FF32"
-                sampleImageIndex={0}
-                onPress={handleViewInvite}
-              />
-              <View style={styles.formContainer}>
-                <ComButton
-                  text="VIEW"
-                  textColor="black"
-                  textSizeVariant="h2"
+        {/* Middle Section - Party Display or Not Found */}
+        {searchPerformed && (
+          <View style={styles.partyDisplayContainer}>
+            {isLoading ? (
+              <View style={styles.searchVisualContainer}>
+                <LoadingIsland visible={true} />
+                <TitleText variant="h3">
+                  <samp></samp>searching...
+                </TitleText>
+              </View>
+            ) : error ? (
+              <View style={styles.notFoundContainer}>
+                <TitleText variant="h1">Party Not Found</TitleText>
+                <TitleText variant="h3">Check the code and try again</TitleText>
+              </View>
+            ) : data?.party ? (
+              <>
+                <PartyItem
+                  title={data.party.name}
+                  message={data.party.joinCode}
                   backgroundColor="#84FF32"
+                  sampleImageIndex={0}
                   onPress={handleViewInvite}
                 />
-              </View>
-            </>
-          ) : null}
-        </View>
-      )}
+                <View style={styles.formContainer}>
+                  <ComButton
+                    text="VIEW"
+                    textColor="black"
+                    textSizeVariant="h2"
+                    backgroundColor="#84FF32"
+                    onPress={handleViewInvite}
+                  />
+                </View>
+              </>
+            ) : null}
+          </View>
+        )}
       </View>
     </SafeScreen>
   );

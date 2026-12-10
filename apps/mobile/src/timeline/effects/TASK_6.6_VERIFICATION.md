@@ -29,18 +29,20 @@ import { twinkleEffect, pulseEffect } from '@/timeline/effects';
 
 ✅ File created at correct location: `apps/mobile/src/timeline/effects/index.ts`
 ✅ All 5 effects exported correctly:
-  - twinkleEffect (from './twinkle')
-  - pulseEffect (from './pulse')
-  - strobeEffect (from './strobe')
-  - waveEffect (from './wave')
-  - createSolidColor (from './solid')
-✅ JSDoc comment added describing the effects library
-✅ ESLint passes (no linting errors)
-✅ TypeScript type checking passes (no type errors in barrel export)
+
+- twinkleEffect (from './twinkle')
+- pulseEffect (from './pulse')
+- strobeEffect (from './strobe')
+- waveEffect (from './wave')
+- createSolidColor (from './solid')
+  ✅ JSDoc comment added describing the effects library
+  ✅ ESLint passes (no linting errors)
+  ✅ TypeScript type checking passes (no type errors in barrel export)
 
 ## Requirements Validation
 
 **Requirement 7.6:** Library of Pre-built Effects
+
 - ✅ Barrel export provides single entry point for all effects
 - ✅ Simplifies imports throughout the codebase
 - ✅ Maintains type safety with proper TypeScript exports

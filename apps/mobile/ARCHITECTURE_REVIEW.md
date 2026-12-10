@@ -9,10 +9,12 @@
 ## Issues Found & Fixed
 
 ### 🔴 Critical Issues (Fixed)
+
 1. **Missing closing code fence** in Usage Example section
    - Fixed: Added closing triple backticks
 
 ### 🟡 Medium Issues (Fixed)
+
 1. **EventLoop.getCurrentState() incomplete for loop restarts**
    - Issue: Didn't properly handle `previousBlock` on loop restart
    - Fix: Added logic to set `previousBlock` to last block when `loopCount > 0 && currentBlockIndex === 0`
@@ -30,6 +32,7 @@
    - Fix: Added `### 7.` header
 
 ### 🟢 Minor Issues (Fixed)
+
 1. **System Pause clarification**
    - Improved: Added note about behavior when new instructions arrive during system pause
    - Clarified use cases more explicitly
@@ -39,6 +42,7 @@
 ## Architecture Validation Checklist
 
 ### ✅ Structural Consistency
+
 - [x] All TypeScript interfaces complete and consistent
 - [x] All code examples syntactically valid
 - [x] All cross-references accurate
@@ -46,6 +50,7 @@
 - [x] No duplicate/conflicting information
 
 ### ✅ Implementation Completeness
+
 - [x] Controller fully specified (including mute API)
 - [x] EventLoop fully specified (including static optimization)
 - [x] TimelineState includes all needed fields
@@ -54,6 +59,7 @@
 - [x] Party screen integration example complete
 
 ### ✅ Edge Cases Covered
+
 - [x] First block with transition
 - [x] Loop restart transitions
 - [x] Empty sequences
@@ -63,6 +69,7 @@
 - [x] Zero duration blocks
 
 ### ✅ Design Decisions Documented
+
 - [x] User mute vs system pause distinction clear
 - [x] Static block optimization explained
 - [x] Auto-play behavior specified
@@ -76,6 +83,7 @@
 ### Code Generation Feasibility: **100%**
 
 All classes can be implemented directly from spec:
+
 - ✅ `timeline/types.ts` - Complete interfaces
 - ✅ `timeline/EventLoop.ts` - Fully specified with all methods
 - ✅ `timeline/Controller.ts` - Fully specified with mute support
@@ -86,6 +94,7 @@ All classes can be implemented directly from spec:
 ### Test Coverage Specified: **90%**
 
 All major test scenarios documented:
+
 - ✅ Unit tests (EventLoop, Controller)
 - ✅ Integration tests (Display, Provider)
 - ✅ Manual test flows (twinkle, mute, edge cases)
@@ -127,21 +136,25 @@ All major test scenarios documented:
 ## Potential Risks & Mitigations
 
 ### Risk 1: Color Interpolation Quality (RGB)
+
 **Issue**: RGB interpolation can produce muddy mid-tones (e.g., red → blue goes through brown)  
 **Mitigation**: Documented as post-MVP HSL enhancement, acceptable for MVP  
 **Severity**: Low (cosmetic, not functional)
 
 ### Risk 2: Muted Performance Overhead
+
 **Issue**: EventLoop still ticks when muted (~2-3ms per frame)  
 **Mitigation**: Minimal CPU impact, Display early-returns, can optimize later if needed  
 **Severity**: Low (measured overhead acceptable)
 
 ### Risk 3: Loop Restart Edge Case
+
 **Issue**: First block with `isTransition: true` on loop restart fades from last block  
 **Mitigation**: This is correct behavior, documented as feature  
 **Severity**: None (working as intended)
 
 ### Risk 4: Stop vs Pause Confusion
+
 **Issue**: Developers might confuse `pause()` (system) with `mute()` (user)  
 **Mitigation**: Clear documentation, distinct use cases, examples provided  
 **Severity**: Low (documentation + naming address this)
@@ -151,18 +164,21 @@ All major test scenarios documented:
 ## Recommended Implementation Order
 
 ### Phase 1: Core (1-2 days)
+
 1. `timeline/types.ts` - Interfaces (30 min)
 2. `timeline/EventLoop.ts` - Core logic (3-4 hours)
 3. `timeline/Controller.ts` - Wrapper + mute (1 hour)
 4. Unit tests for EventLoop (2-3 hours)
 
 ### Phase 2: React Integration (1 day)
+
 5. `providers/TimelineProvider.tsx` - Context (1 hour)
 6. `components/Display.tsx` - Rendering (2 hours)
 7. `timeline/effects/twinkle.ts` - Example effect (30 min)
 8. Integration tests (2 hours)
 
 ### Phase 3: Party Screen (1 day)
+
 9. Update `app/party/[id].tsx` - Hook up timeline (2 hours)
 10. Add mute toggle UI (1 hour)
 11. Manual testing with real WebSocket events (3-4 hours)

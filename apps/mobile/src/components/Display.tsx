@@ -57,7 +57,9 @@ export default function Display({ children, testID }: DisplayProps) {
     if (currentBlock.isTransition) {
       const toColor = currentBlock.color;
       const duration =
-        typeof currentBlock.duration === 'number' ? currentBlock.duration : currentBlock.duration.max;
+        typeof currentBlock.duration === 'number'
+          ? currentBlock.duration
+          : currentBlock.duration.max;
 
       if (previousBlock) {
         // Smooth transition: fade from previousBlock.color to currentBlock.color
@@ -80,7 +82,13 @@ export default function Display({ children, testID }: DisplayProps) {
       colorValue.value = currentBlock.color;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentBlockIndex, state.currentBlock, state.isPlaying, state.isMuted, state.loopCount]);
+  }, [
+    state.currentBlockIndex,
+    state.currentBlock,
+    state.isPlaying,
+    state.isMuted,
+    state.loopCount,
+  ]);
 
   // Create animated style that uses the shared value
   // Validates: Requirement 4.7

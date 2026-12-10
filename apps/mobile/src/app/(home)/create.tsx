@@ -80,36 +80,36 @@ export default function CreateScreen() {
   return (
     <SafeScreen edges={['top']}>
       <View style={styles.container}>
-      {/* Name */}
-      <View style={styles.formContainer}>
-        <TitleText variant="h3">Party Name:</TitleText>
-        <TextInput
-          placeholder="enter your party name"
-          placeholderTextColor={placeholderColor}
-          style={{
-            // backgroundColor: 'green',
-            fontSize: 32,
-            lineHeight: 40,
-            fontWeight: '700' as const,
-            letterSpacing: -0.5,
-          }}
-          value={partyName}
-          onChangeText={setPartyName}
-        />
-        {/* <TitleText
+        {/* Name */}
+        <View style={styles.formContainer}>
+          <TitleText variant="h3">Party Name:</TitleText>
+          <TextInput
+            placeholder="enter your party name"
+            placeholderTextColor={placeholderColor}
+            style={{
+              // backgroundColor: 'green',
+              fontSize: 32,
+              lineHeight: 40,
+              fontWeight: '700' as const,
+              letterSpacing: -0.5,
+            }}
+            value={partyName}
+            onChangeText={setPartyName}
+          />
+          {/* <TitleText
           variant='h1'
         >Party Name</TitleText> */}
-      </View>
-
-      {/* Poster (add photo) */}
-      <TitleText variant="h3">Poster:</TitleText>
-      <Pressable style={styles.addPosterContainer} onPress={() => alert('file system')}>
-        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-          <FontAwesome6 name="file-image" size={24} color="gray" />
-          <Text>add a poster</Text>
         </View>
-      </Pressable>
-      {/* <Image
+
+        {/* Poster (add photo) */}
+        <TitleText variant="h3">Poster:</TitleText>
+        <Pressable style={styles.addPosterContainer} onPress={() => alert('file system')}>
+          <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+            <FontAwesome6 name="file-image" size={24} color="gray" />
+            <Text>add a poster</Text>
+          </View>
+        </Pressable>
+        {/* <Image
         source={require('@/assets/images/currents.png')}
         resizeMode={'cover'}
         style={{
@@ -120,39 +120,39 @@ export default function CreateScreen() {
         }}
       /> */}
 
-      {/* Add operators */}
-      <View style={styles.formContainer}>
-        <TitleText variant="h3">Lighting Operators:</TitleText>
-        <TitleText variant="h1">[ ]</TitleText>
-      </View>
+        {/* Add operators */}
+        <View style={styles.formContainer}>
+          <TitleText variant="h3">Lighting Operators:</TitleText>
+          <TitleText variant="h1">[ ]</TitleText>
+        </View>
 
-      <View style={styles.formContainer}>
-        <ComButton
-          text="CREATE NOW"
-          textColor="black"
-          textSizeVariant="h2"
-          backgroundColor="#84FF32"
-          onPress={handleCreateParty}
-          disabled={!createAllowed}
-        />
-        <ComButton
-          text="PREVIEW INVITE"
-          textColor="black"
-          textSizeVariant="h3"
-          backgroundColor="#FF87DF"
-          onPress={goToPreview}
-          disabled={!createAllowed}
-        />
-        <ComButton
-          text="start over"
-          textColor="black"
-          textSizeVariant="h3"
-          hasContainer={false}
-          onPress={startOver}
-          disabled={!createAllowed}
-        />
-      </View>
-      <LoadingIsland visible={createPartyMutation.isPending} />
+        <View style={styles.formContainer}>
+          <ComButton
+            text="CREATE NOW"
+            textColor="black"
+            textSizeVariant="h2"
+            backgroundColor="#84FF32"
+            onPress={handleCreateParty}
+            disabled={!createAllowed}
+          />
+          <ComButton
+            text="PREVIEW INVITE"
+            textColor="black"
+            textSizeVariant="h3"
+            backgroundColor="#FF87DF"
+            onPress={goToPreview}
+            disabled={!createAllowed}
+          />
+          <ComButton
+            text="start over"
+            textColor="black"
+            textSizeVariant="h3"
+            hasContainer={false}
+            onPress={startOver}
+            disabled={!createAllowed}
+          />
+        </View>
+        <LoadingIsland visible={createPartyMutation.isPending} />
       </View>
     </SafeScreen>
   );

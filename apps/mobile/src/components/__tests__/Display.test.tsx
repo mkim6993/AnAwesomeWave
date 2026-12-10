@@ -258,10 +258,13 @@ describe('Display Component Logic', () => {
     simulateDisplayLogic(mockState, sharedValue);
 
     // Assert: withTiming should be called for transitions
-    expect(mockWithTiming).toHaveBeenCalledWith('red', expect.objectContaining({
-      duration: 1000,
-      easing: expect.any(Function),
-    }));
+    expect(mockWithTiming).toHaveBeenCalledWith(
+      'red',
+      expect.objectContaining({
+        duration: 1000,
+        easing: expect.any(Function),
+      })
+    );
   });
 
   /**
@@ -287,10 +290,13 @@ describe('Display Component Logic', () => {
     simulateDisplayLogic(mockState, sharedValue);
 
     // Assert: withTiming should be called for transitions even without previousBlock
-    expect(mockWithTiming).toHaveBeenCalledWith('green', expect.objectContaining({
-      duration: 1500,
-      easing: expect.any(Function),
-    }));
+    expect(mockWithTiming).toHaveBeenCalledWith(
+      'green',
+      expect.objectContaining({
+        duration: 1500,
+        easing: expect.any(Function),
+      })
+    );
   });
 
   /**

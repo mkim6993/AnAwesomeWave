@@ -364,8 +364,7 @@ export class EventLoop {
     const block = this.currentSequence[0];
 
     // Resolve duration to a number
-    const duration =
-      typeof block.duration === 'number' ? block.duration : Infinity;
+    const duration = typeof block.duration === 'number' ? block.duration : Infinity;
 
     // Must be non-transition and infinite duration
     return !block.isTransition && duration === Infinity;
@@ -498,7 +497,7 @@ export class EventLoop {
 
     // Determine previousBlock based on position and loop count
     let previousBlock: Block | null = null;
-    
+
     if (this.currentBlockIndex > 0) {
       // Normal case: use previous block in sequence
       previousBlock = this.currentSequence[this.currentBlockIndex - 1];
@@ -547,7 +546,7 @@ export class EventLoop {
     if (typeof block.duration === 'number') {
       return block.duration;
     }
-    
+
     // Fallback: if duration is a RandomRange, return max
     return block.duration.max;
   }

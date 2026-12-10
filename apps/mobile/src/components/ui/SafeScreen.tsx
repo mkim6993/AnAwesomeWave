@@ -10,7 +10,7 @@ interface SafeScreenProps {
 /**
  * Wrapper component that applies safe area insets to screen content.
  * Prevents content from being hidden behind notch, status bar, or home indicator.
- * 
+ *
  * @param children - Screen content to wrap
  * @param edges - Which edges to apply safe area padding (default: ['top', 'bottom'])
  */

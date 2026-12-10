@@ -80,72 +80,72 @@ export default function PartyOrganizerViewScreen() {
   return (
     <SafeScreen edges={['top', 'bottom']}>
       <View style={styles.container}>
-      {/* Party Name */}
-      <View style={styles.formContainer}>
-        <TitleText variant="h3">Party Name:</TitleText>
-        <TitleText variant="h1">{partyData?.name}</TitleText>
-      </View>
+        {/* Party Name */}
+        <View style={styles.formContainer}>
+          <TitleText variant="h3">Party Name:</TitleText>
+          <TitleText variant="h1">{partyData?.name}</TitleText>
+        </View>
 
-      {/* Image */}
-      <TitleText variant="h3">Poster:</TitleText>
-      <Image
-        source={require('@/assets/images/currents.png')}
-        resizeMode={'cover'}
-        style={{
-          width: screenWidth * 0.55,
-          height: screenWidth * 0.8,
-        }}
-      />
+        {/* Image */}
+        <TitleText variant="h3">Poster:</TitleText>
+        <Image
+          source={require('@/assets/images/currents.png')}
+          resizeMode={'cover'}
+          style={{
+            width: screenWidth * 0.55,
+            height: screenWidth * 0.8,
+          }}
+        />
 
-      {/* Buttons */}
-      <View style={styles.formContainer}>
-        <ComButton
-          text="OPERATE LIGHTS"
-          textColor="black"
-          textSizeVariant="h2"
-          backgroundColor="#84FF32"
-          onPress={goToController}
-        />
-        <ComButton
-          text="SHARE INVITE"
-          textColor="black"
-          textSizeVariant="h2"
-          backgroundColor="#FF87DF"
-          onPress={() => setShowShare(true)}
-        />
-        <ComButton
-          text="END PARTY"
-          textColor="white"
-          textSizeVariant="h2"
-          backgroundColor="black"
-          onPress={handleEndParty}
-        />
-        <ComButton
-          text="go home"
-          textColor="black"
-          textSizeVariant="h3"
-          hasContainer={false}
-          onPress={goToBoard}
-        />
-      </View>
+        {/* Buttons */}
+        <View style={styles.formContainer}>
+          <ComButton
+            text="OPERATE LIGHTS"
+            textColor="black"
+            textSizeVariant="h2"
+            backgroundColor="#84FF32"
+            onPress={goToController}
+          />
+          <ComButton
+            text="SHARE INVITE"
+            textColor="black"
+            textSizeVariant="h2"
+            backgroundColor="#FF87DF"
+            onPress={() => setShowShare(true)}
+          />
+          <ComButton
+            text="END PARTY"
+            textColor="white"
+            textSizeVariant="h2"
+            backgroundColor="black"
+            onPress={handleEndParty}
+          />
+          <ComButton
+            text="go home"
+            textColor="black"
+            textSizeVariant="h3"
+            hasContainer={false}
+            onPress={goToBoard}
+          />
+        </View>
 
-      {/* Share Overlay */}
-      <OverlayContainer
-        visible={showShare}
-        containerStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.85)' }}
-      >
-        <ShareSection joinCode={partyData?.joinCode || ''} onShare={handleShare} />
-        <ComButton
-          text="dismiss"
-          textColor="white"
-          textSizeVariant="h3"
-          hasContainer={false}
-          onPress={() => setShowShare(false)}
-        />
-      </OverlayContainer>
+        {/* Share Overlay */}
+        <OverlayContainer
+          visible={showShare}
+          containerStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.85)' }}
+        >
+          <ShareSection joinCode={partyData?.joinCode || ''} onShare={handleShare} />
+          <ComButton
+            text="dismiss"
+            textColor="white"
+            textSizeVariant="h3"
+            hasContainer={false}
+            onPress={() => setShowShare(false)}
+          />
+        </OverlayContainer>
 
-      {/* Loading Island for End Party */}
-      <LoadingIsland visible={endPartyMutation.isPending} />
+        {/* Loading Island for End Party */}
+        <LoadingIsland visible={endPartyMutation.isPending} />
       </View>
     </SafeScreen>
   );

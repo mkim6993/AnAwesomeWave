@@ -7,6 +7,7 @@ Turn phones into synchronized stadium concert wristband lights.
 Convert phones into large stadium concert wristband lights that display synchronized effects, similar to what popular bands use at their concerts. An operator controls what clients display through a dashboard. Clients connect to the server via WebSockets using a code or QR code.
 
 ## Scaling
+
 - Scaling
 - Dashboard to devices should be <100ms latency
 - Service up to 19,500 (MSG seat count) devices per party at once
@@ -14,7 +15,6 @@ Convert phones into large stadium concert wristband lights that display synchron
 - Prioritizes devices within certain vicinity
 - Rate limiting
 - Message size
-
 
 ## Inspiration
 

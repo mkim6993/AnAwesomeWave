@@ -3,10 +3,10 @@
  *
  * Tests for EventLoop RAF-based timeline execution
  * Validates Requirements 2.3, 3.4
- * 
+ *
  * NOTE: Jest and testing infrastructure needs to be set up before these tests can run.
  * This test file implements the test logic for Task 8.4 as specified in the tasks document.
- * 
+ *
  * To run these tests, first install and configure Jest:
  * 1. Install dependencies: npx expo install jest jest-expo @testing-library/react-native
  * 2. Add test script to package.json: "test": "jest"
@@ -42,7 +42,7 @@ describe('EventLoop', () => {
     // Mock performance.now()
     let mockNow = 0;
     jest.spyOn(performance, 'now').mockImplementation(() => mockNow);
-    
+
     // Helper to advance mock time
     (global as any).advanceMockTime = (ms: number) => {
       mockNow += ms;
@@ -139,9 +139,7 @@ describe('EventLoop', () => {
     it('should track elapsed time accurately within block', () => {
       const instructions: Instructions = {
         id: 'elapsed-test',
-        sequence: [
-          { color: 'green', duration: 2000, isTransition: false },
-        ],
+        sequence: [{ color: 'green', duration: 2000, isTransition: false }],
         loop: false,
       };
 
@@ -169,9 +167,7 @@ describe('EventLoop', () => {
     it('should calculate progress correctly (0.0 to 1.0)', () => {
       const instructions: Instructions = {
         id: 'progress-test',
-        sequence: [
-          { color: 'yellow', duration: 1000, isTransition: false },
-        ],
+        sequence: [{ color: 'yellow', duration: 1000, isTransition: false }],
         loop: false,
       };
 
@@ -219,7 +215,7 @@ describe('EventLoop', () => {
 
       // Load the sequence
       eventLoop.loadSequence(instructions);
-      
+
       // Start playing
       eventLoop.play();
 
@@ -229,7 +225,7 @@ describe('EventLoop', () => {
       // Loop 1, Block 1 (index 0) - red, 500ms
       (global as any).advanceMockTime(500);
       jest.advanceTimersByTime(16);
-      
+
       let state = eventLoop.getCurrentState();
       expect(state.currentBlockIndex).toBe(1); // Moved to block 1
       expect(state.loopCount).toBe(0); // Still in first loop
@@ -237,7 +233,7 @@ describe('EventLoop', () => {
       // Loop 1, Block 2 (index 1) - blue, 500ms
       (global as any).advanceMockTime(500);
       jest.advanceTimersByTime(16);
-      
+
       state = eventLoop.getCurrentState();
       expect(state.currentBlockIndex).toBe(0); // Looped back to block 0
       expect(state.loopCount).toBe(1); // Completed first loop
@@ -245,7 +241,7 @@ describe('EventLoop', () => {
       // Loop 2, Block 1 (index 0) - red, 500ms
       (global as any).advanceMockTime(500);
       jest.advanceTimersByTime(16);
-      
+
       state = eventLoop.getCurrentState();
       expect(state.currentBlockIndex).toBe(1); // Moved to block 1
       expect(state.loopCount).toBe(1); // Still in second loop
@@ -253,7 +249,7 @@ describe('EventLoop', () => {
       // Loop 2, Block 2 (index 1) - blue, 500ms
       (global as any).advanceMockTime(500);
       jest.advanceTimersByTime(16);
-      
+
       state = eventLoop.getCurrentState();
       expect(state.currentBlockIndex).toBe(0); // Looped back to block 0
       expect(state.loopCount).toBe(2); // Completed second loop
@@ -261,7 +257,7 @@ describe('EventLoop', () => {
       // Loop 3, Block 1 (index 0) - red, 500ms
       (global as any).advanceMockTime(500);
       jest.advanceTimersByTime(16);
-      
+
       state = eventLoop.getCurrentState();
       expect(state.currentBlockIndex).toBe(1); // Moved to block 1
       expect(state.loopCount).toBe(2); // Still in third loop
@@ -349,7 +345,7 @@ describe('EventLoop', () => {
         // Advance time to complete this block
         (global as any).advanceMockTime(100);
         jest.advanceTimersByTime(0); // Trigger pending timers/RAF
-        
+
         // Block 2: blue, 100ms
         // Advance time to complete this block and loop back
         (global as any).advanceMockTime(100);
@@ -357,10 +353,10 @@ describe('EventLoop', () => {
 
         // After completing the sequence, loopCount should increment
         const state = eventLoop.getCurrentState();
-        
+
         // Verify still playing
         expect(state.isPlaying).toBe(true);
-        
+
         // Verify loop count incremented
         // Note: loopCount increments when the sequence completes and restarts
         expect(state.loopCount).toBe(iteration + 1);
@@ -368,10 +364,10 @@ describe('EventLoop', () => {
 
       // After 10 complete iterations
       const finalState = eventLoop.getCurrentState();
-      
+
       // Assert isPlaying still true (infinite loop continues)
       expect(finalState.isPlaying).toBe(true);
-      
+
       // Assert loopCount === 10
       expect(finalState.loopCount).toBe(10);
 
@@ -389,9 +385,7 @@ describe('EventLoop', () => {
     it('should continue looping beyond 10 iterations', () => {
       const instructions: Instructions = {
         id: 'extended-infinite-loop',
-        sequence: [
-          { color: 'green', duration: 50, isTransition: false },
-        ],
+        sequence: [{ color: 'green', duration: 50, isTransition: false }],
         loop: true,
       };
 
@@ -420,17 +414,17 @@ describe('EventLoop', () => {
       const instructions: Instructions = {
         id: 'random-duration-loop',
         sequence: [
-          { 
-            color: 'yellow', 
+          {
+            color: 'yellow',
             duration: { min: 100, max: 200 }, // Range of 100ms, random will resolve
-            isTransition: false 
+            isTransition: false,
           },
         ],
         loop: true,
       };
 
       eventLoop.loadSequence(instructions);
-      
+
       // First resolution: 0.5 → (0.5 * 101) + 100 = 150
       let state = eventLoop.getCurrentState();
       expect(state.currentBlock?.duration).toBe(150);
@@ -483,14 +477,12 @@ describe('EventLoop', () => {
       // Static block: duration Infinity, isTransition false, loop false
       const instructions: Instructions = {
         id: 'static-block-test',
-        sequence: [
-          { color: '#FF0000', duration: Infinity, isTransition: false },
-        ],
+        sequence: [{ color: '#FF0000', duration: Infinity, isTransition: false }],
         loop: false,
       };
 
       eventLoop.loadSequence(instructions);
-      
+
       // Clear state changes from loadSequence
       stateChanges = [];
 
@@ -506,7 +498,7 @@ describe('EventLoop', () => {
 
       // Verify state was emitted once with correct currentBlock
       expect(stateChanges.length).toBeGreaterThanOrEqual(1);
-      
+
       const state = eventLoop.getCurrentState();
       expect(state.currentBlock).not.toBe(null);
       expect(state.currentBlock?.color).toBe('#FF0000');
@@ -520,14 +512,12 @@ describe('EventLoop', () => {
       // Load static block
       const instructions: Instructions = {
         id: 'static-state-test',
-        sequence: [
-          { color: '#00FF00', duration: Infinity, isTransition: false },
-        ],
+        sequence: [{ color: '#00FF00', duration: Infinity, isTransition: false }],
         loop: false,
       };
 
       eventLoop.loadSequence(instructions);
-      
+
       // Clear state changes from loadSequence
       stateChanges = [];
 
@@ -540,7 +530,7 @@ describe('EventLoop', () => {
       // Verify state emitted once (from play())
       // Static blocks should emit state once and not continue polling
       expect(stateChanges.length).toBe(1);
-      
+
       const emittedState = stateChanges[0];
       expect(emittedState.currentBlock?.color).toBe('#00FF00');
       expect(emittedState.currentBlock?.duration).toBe(Infinity);
@@ -560,9 +550,7 @@ describe('EventLoop', () => {
       // Load instructions with finite-duration block (not static)
       const instructions: Instructions = {
         id: 'non-static-block-test',
-        sequence: [
-          { color: '#0000FF', duration: 1000, isTransition: false },
-        ],
+        sequence: [{ color: '#0000FF', duration: 1000, isTransition: false }],
         loop: false,
       };
 
@@ -590,9 +578,7 @@ describe('EventLoop', () => {
       // Load instructions with transition block (isTransition: true)
       const instructions: Instructions = {
         id: 'transition-block-test',
-        sequence: [
-          { color: '#FF00FF', duration: Infinity, isTransition: true },
-        ],
+        sequence: [{ color: '#FF00FF', duration: Infinity, isTransition: true }],
         loop: false,
       };
 
@@ -621,9 +607,7 @@ describe('EventLoop', () => {
       // Load instructions with static-like block but loop: true
       const instructions: Instructions = {
         id: 'looping-static-test',
-        sequence: [
-          { color: '#FFFF00', duration: Infinity, isTransition: false },
-        ],
+        sequence: [{ color: '#FFFF00', duration: Infinity, isTransition: false }],
         loop: true,
       };
 

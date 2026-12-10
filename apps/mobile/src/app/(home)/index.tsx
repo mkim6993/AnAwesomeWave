@@ -61,70 +61,70 @@ export default function BoardScreen() {
   return (
     <SafeScreen edges={['top']}>
       <View style={styles.container}>
-      <ScrollView
-        style={{ width: '100%', gap: 10 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefetching}
-            onRefresh={() => {
-              refetch();
-            }}
-          />
-        }
-      >
-        {/* YOUR PARTIES (Guest Role) */}
-        {guestParties.length > 0 && (
-          <>
-            <View style={styles.sectionLabelContainer}>
-              <Text style={{ fontWeight: '500' }}>your parties</Text>
-            </View>
-            <View style={styles.itemContainer}>
-              {guestParties.map((party, index) => (
-                <PartyItem
-                  key={party.id}
-                  title={party.name}
-                  message={`${party.participantCount} participant${party.participantCount !== 1 ? 's' : ''}`}
-                  onPress={() => goToParty(party.id, false)}
-                  backgroundColor={index % 2 === 0 ? undefined : '#FF87DF'}
-                  sampleImageIndex={index % 3}
-                />
-              ))}
-            </View>
-          </>
-        )}
+        <ScrollView
+          style={{ width: '100%', gap: 10 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => {
+                refetch();
+              }}
+            />
+          }
+        >
+          {/* YOUR PARTIES (Guest Role) */}
+          {guestParties.length > 0 && (
+            <>
+              <View style={styles.sectionLabelContainer}>
+                <Text style={{ fontWeight: '500' }}>your parties</Text>
+              </View>
+              <View style={styles.itemContainer}>
+                {guestParties.map((party, index) => (
+                  <PartyItem
+                    key={party.id}
+                    title={party.name}
+                    message={`${party.participantCount} participant${party.participantCount !== 1 ? 's' : ''}`}
+                    onPress={() => goToParty(party.id, false)}
+                    backgroundColor={index % 2 === 0 ? undefined : '#FF87DF'}
+                    sampleImageIndex={index % 3}
+                  />
+                ))}
+              </View>
+            </>
+          )}
 
-        {/* OPERATOR PARTIES */}
-        {operatorParties.length > 0 && (
-          <>
-            <View style={styles.sectionLabelContainer}>
-              <Text style={{ fontWeight: '500' }}>operator</Text>
-            </View>
-            <View style={styles.itemContainer}>
-              {operatorParties.map((party, index) => (
-                <PartyItem
-                  key={party.id}
-                  title={party.name}
-                  onPress={() => goToParty(party.id, true)}
-                  backgroundColor={'gray'}
-                  sampleImageIndex={2}
-                  imageOpacity={0.8}
-                  type={'OPERATOR'}
-                />
-              ))}
-            </View>
-          </>
-        )}
+          {/* OPERATOR PARTIES */}
+          {operatorParties.length > 0 && (
+            <>
+              <View style={styles.sectionLabelContainer}>
+                <Text style={{ fontWeight: '500' }}>operator</Text>
+              </View>
+              <View style={styles.itemContainer}>
+                {operatorParties.map((party, index) => (
+                  <PartyItem
+                    key={party.id}
+                    title={party.name}
+                    onPress={() => goToParty(party.id, true)}
+                    backgroundColor={'gray'}
+                    sampleImageIndex={2}
+                    imageOpacity={0.8}
+                    type={'OPERATOR'}
+                  />
+                ))}
+              </View>
+            </>
+          )}
 
-        {/* Empty State */}
-        {guestParties.length === 0 && operatorParties.length === 0 && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No parties yet</Text>
-            <Text style={styles.emptySubtext}>Create or join a party to get started!</Text>
-          </View>
-        )}
+          {/* Empty State */}
+          {guestParties.length === 0 && operatorParties.length === 0 && (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>No parties yet</Text>
+              <Text style={styles.emptySubtext}>Create or join a party to get started!</Text>
+            </View>
+          )}
 
-        {/* INVITES - Keeping the mock data for now */}
-        {/* <View style={styles.sectionLabelContainer}>
+          {/* INVITES - Keeping the mock data for now */}
+          {/* <View style={styles.sectionLabelContainer}>
           <Text style={{ fontWeight: '500' }}>invites</Text>
         </View>
         <View style={styles.itemContainer}>
@@ -143,7 +143,7 @@ export default function BoardScreen() {
             sealColor='#84FF32'
           />
         </View> */}
-      </ScrollView>
+        </ScrollView>
       </View>
     </SafeScreen>
   );
@@ -195,3 +195,4 @@ const styles = StyleSheet.create({
     color: '#999',
   },
 });
+const unused = 'this will cause eslint error';

@@ -30,19 +30,19 @@ export interface RandomRange {
 export interface Block {
   /** Optional identifier for debugging (e.g., 'dark-wait', 'fade-to-white') */
   id?: string;
-  
+
   /** Target color in CSS format: 'red', '#FF0000', 'rgb(255,0,0)', 'rgba(255,0,0,0.5)' */
   color: string;
-  
-  /** 
+
+  /**
    * Hold time at this color in milliseconds, or a random range
    * - number: Exact duration
    * - RandomRange: Random value between min/max resolved per-loop
    * - Infinity: Hold indefinitely (static block optimization applies)
    */
   duration: number | RandomRange;
-  
-  /** 
+
+  /**
    * If true, fade from previous color to this color over the duration
    * If false, instantly snap to this color at block start
    */
@@ -58,11 +58,11 @@ export interface Block {
 export interface Instructions {
   /** Effect identifier (e.g., 'twinkle', 'pulse', 'solid-blue') */
   id: string;
-  
+
   /** Ordered array of blocks to execute */
   sequence: Block[];
-  
-  /** 
+
+  /**
    * Loop configuration:
    * - true: Repeat infinitely until stopped or new instructions loaded
    * - false: Play sequence once and pause at final block's color
@@ -80,29 +80,29 @@ export interface Instructions {
 export interface TimelineState {
   /** EventLoop is actively ticking via requestAnimationFrame */
   isPlaying: boolean;
-  
+
   /** Index of current block in sequence (0-based) */
   currentBlockIndex: number;
-  
+
   /** Current block object (null if no sequence loaded or stopped) */
   currentBlock: Block | null;
-  
-  /** 
+
+  /**
    * Previous block for transition "from" color calculations
    * - null: First block of first loop
    * - Block: Last block of previous loop (if loopCount > 0) or previous block in sequence
    */
   previousBlock: Block | null;
-  
+
   /** Milliseconds elapsed in current block (resets on block advance) */
   elapsedInBlock: number;
-  
+
   /** Number of completed loop iterations (0 on first play) */
   loopCount: number;
-  
+
   /** Progress through current block (0.0 → 1.0, calculated as elapsedInBlock / duration) */
   progress: number;
-  
+
   /** User has muted display (shows gray while timeline continues running) */
   isMuted: boolean;
 }

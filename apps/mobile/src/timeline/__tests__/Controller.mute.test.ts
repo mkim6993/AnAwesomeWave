@@ -184,9 +184,7 @@ describe('Controller - Mute Functionality', () => {
       const controller = new Controller();
       const mockInstructions = {
         id: 'test-effect',
-        sequence: [
-          { color: 'red', duration: 1000, isTransition: false },
-        ],
+        sequence: [{ color: 'red', duration: 1000, isTransition: false }],
         loop: false,
       };
 

@@ -62,71 +62,71 @@ export default function InviteScreen() {
   return (
     <SafeScreen edges={['top', 'bottom']}>
       <View style={styles.container}>
-      <View style={styles.loadingIslandContainer}>
-        <LoadingIsland visible={joinPartyMutation.isPending} />
-      </View>
-      {previewMode && (
-        <View
-          style={{
-            position: 'absolute',
-            top: 10,
-            left: 10,
-          }}
-        >
-          <ComButton
-            text="RETURN"
-            textSizeVariant="h3"
-            textColor="black"
-            onPress={returnToCreate}
-          />
+        <View style={styles.loadingIslandContainer}>
+          <LoadingIsland visible={joinPartyMutation.isPending} />
         </View>
-      )}
-      <View style={styles.card}>
-        {/* Party Name */}
-        <View style={styles.formContainer}>
-          <TitleText variant="h1">{partyName || 'Party Name'}</TitleText>
-        </View>
-
-        {/* Poster */}
-        <Image
-          source={require('@/assets/images/currents.png')}
-          resizeMode={'cover'}
-          style={{
-            width: screenWidth * 0.7,
-            height: screenWidth * 1.0,
-          }}
-        />
-
-        {/* Buttons */}
-        <View style={styles.formContainer}>
-          <ComButton
-            text="ACCEPT"
-            textColor="black"
-            textSizeVariant="h2"
-            backgroundColor="#84FF32"
-            onPress={handleAccept}
-            disabled={previewMode || joinPartyMutation.isPending}
-          />
-          {showDecline && (
+        {previewMode && (
+          <View
+            style={{
+              position: 'absolute',
+              top: 10,
+              left: 10,
+            }}
+          >
             <ComButton
-              text="DECLINE"
+              text="RETURN"
+              textSizeVariant="h3"
+              textColor="black"
+              onPress={returnToCreate}
+            />
+          </View>
+        )}
+        <View style={styles.card}>
+          {/* Party Name */}
+          <View style={styles.formContainer}>
+            <TitleText variant="h1">{partyName || 'Party Name'}</TitleText>
+          </View>
+
+          {/* Poster */}
+          <Image
+            source={require('@/assets/images/currents.png')}
+            resizeMode={'cover'}
+            style={{
+              width: screenWidth * 0.7,
+              height: screenWidth * 1.0,
+            }}
+          />
+
+          {/* Buttons */}
+          <View style={styles.formContainer}>
+            <ComButton
+              text="ACCEPT"
               textColor="black"
               textSizeVariant="h2"
-              backgroundColor="#FF87DF"
-              onPress={handleDecline}
+              backgroundColor="#84FF32"
+              onPress={handleAccept}
               disabled={previewMode || joinPartyMutation.isPending}
             />
-          )}
-          <ComButton
-            text="not now"
-            textColor="black"
-            textSizeVariant="h3"
-            hasContainer={false}
-            onPress={handleNotNow}
-            disabled={previewMode}
-          />
+            {showDecline && (
+              <ComButton
+                text="DECLINE"
+                textColor="black"
+                textSizeVariant="h2"
+                backgroundColor="#FF87DF"
+                onPress={handleDecline}
+                disabled={previewMode || joinPartyMutation.isPending}
+              />
+            )}
+            <ComButton
+              text="not now"
+              textColor="black"
+              textSizeVariant="h3"
+              hasContainer={false}
+              onPress={handleNotNow}
+              disabled={previewMode}
+            />
+          </View>
         </View>
-      </View>
       </View>
     </SafeScreen>
   );

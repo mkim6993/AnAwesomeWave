@@ -101,7 +101,7 @@ export const usePartyWebSocket = (url: string | undefined, partyId: string, user
       console.error('Error in connect():', error);
       return false;
     }
-  }, [url, partyId, userId, sendMessage, isConnected])
+  }, [url, partyId, userId, sendMessage, isConnected]);
 
   const disconnect = useCallback((): boolean => {
     try {

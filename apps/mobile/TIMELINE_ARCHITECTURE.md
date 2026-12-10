@@ -10,6 +10,7 @@
 A single-track, block-based animation system for synchronized light effects. Effects are defined as sequences of color blocks with optional transitions, played by an EventLoop and rendered via React Native Reanimated.
 
 **Key Design Principles**:
+
 - **Single Track for MVP**: One sequence of blocks plays at a time
 - **Reanimated-Driven**: All interpolation delegated to Reanimated (UI thread, 60fps)
 - **Reactive State**: React Context provides Controller state to Display
@@ -58,24 +59,26 @@ A single timed instruction in the sequence.
 
 ```typescript
 interface Block {
-  id?: string;                    // Optional identifier for debugging
-  color: string;                  // Target color (CSS color string: 'red', '#FF0000', 'rgb(255,0,0)')
+  id?: string; // Optional identifier for debugging
+  color: string; // Target color (CSS color string: 'red', '#FF0000', 'rgb(255,0,0)')
   duration: number | RandomRange; // Hold time at this color (ms)
-  isTransition: boolean;          // If true, fade from previous block's color to this color
+  isTransition: boolean; // If true, fade from previous block's color to this color
 }
 
 interface RandomRange {
-  min: number;  // Minimum duration (ms)
-  max: number;  // Maximum duration (ms)
+  min: number; // Minimum duration (ms)
+  max: number; // Maximum duration (ms)
 }
 ```
 
 **Duration Semantics**:
+
 - `duration` = **hold time** at the target color (after transition completes)
 - If `isTransition: true`, the fade happens **during** this block's duration
 - Transition progress: `elapsedInBlock / duration` (0 → 1 over block lifetime)
 
 **Example: Instant Color Change**
+
 ```typescript
 {
   color: 'blue',
@@ -85,6 +88,7 @@ interface RandomRange {
 ```
 
 **Example: Smooth Fade**
+
 ```typescript
 {
   color: 'white',
@@ -94,6 +98,7 @@ interface RandomRange {
 ```
 
 **Example: Random Timing**
+
 ```typescript
 {
   color: 'black',
@@ -110,46 +115,48 @@ Top-level effect definition (sent from server or defined locally).
 
 ```typescript
 interface Instructions {
-  id: string;             // Effect identifier (e.g., 'twinkle', 'pulse', 'solid-blue')
-  sequence: Block[];      // Ordered array of blocks
+  id: string; // Effect identifier (e.g., 'twinkle', 'pulse', 'solid-blue')
+  sequence: Block[]; // Ordered array of blocks
   loop: boolean | number; // true = infinite, false = play once, number = repeat N times
 }
 ```
 
 **Example: Twinkle Effect**
+
 ```typescript
 const twinkleInstructions: Instructions = {
   id: 'twinkle',
   sequence: [
     {
       color: 'black',
-      duration: { min: 1000, max: 5000 },  // Random wait in darkness
-      isTransition: false
+      duration: { min: 1000, max: 5000 }, // Random wait in darkness
+      isTransition: false,
     },
     {
       color: 'white',
-      duration: { min: 1000, max: 3000 },  // Fade to white over random duration
-      isTransition: true
+      duration: { min: 1000, max: 3000 }, // Fade to white over random duration
+      isTransition: true,
     },
     {
       color: 'black',
-      duration: { min: 1000, max: 3000 },  // Fade back to black over random duration
-      isTransition: true
-    }
+      duration: { min: 1000, max: 3000 }, // Fade back to black over random duration
+      isTransition: true,
+    },
   ],
-  loop: true  // Repeat infinitely
+  loop: true, // Repeat infinitely
 };
 ```
 
 **Example: One-Shot Fade**
+
 ```typescript
 const fadeToRedInstructions: Instructions = {
   id: 'fade-to-red',
   sequence: [
-    { color: 'black', duration: 0, isTransition: false },      // Start black
-    { color: 'red', duration: 2000, isTransition: true }       // Fade to red over 2s
+    { color: 'black', duration: 0, isTransition: false }, // Start black
+    { color: 'red', duration: 2000, isTransition: true }, // Fade to red over 2s
   ],
-  loop: false  // Play once and stop
+  loop: false, // Play once and stop
 };
 ```
 
@@ -160,6 +167,7 @@ const fadeToRedInstructions: Instructions = {
 ### 1. Controller
 
 **Responsibilities**:
+
 - Load instructions and initialize EventLoop
 - Control playback (play, pause, stop)
 - Expose current state to React (via Context)
@@ -171,77 +179,77 @@ class Controller {
   private eventLoop: EventLoop;
   private stateListeners: Set<StateListener> = new Set();
   private isMuted: boolean = false;
-  
+
   constructor() {
     this.eventLoop = new EventLoop((state) => this.notifyListeners(this.getStateWithMute()));
   }
-  
+
   // ===== PUBLIC API =====
-  
+
   loadInstructions(instructions: Instructions): void {
     // Load new instructions (stops current animation if playing)
     this.eventLoop.loadSequence(instructions);
-    
+
     // Auto-play immediately (override behavior)
     // Note: Does NOT clear mute state - user's preference persists
     this.play();
   }
-  
+
   play(): void {
     this.eventLoop.play();
   }
-  
+
   pause(): void {
     this.eventLoop.pause();
   }
-  
+
   stop(): void {
     this.eventLoop.stop();
     this.notifyListeners(this.getStateWithMute());
   }
-  
+
   // ===== MUTE API =====
-  
+
   mute(): void {
     this.isMuted = true;
     this.notifyListeners(this.getStateWithMute());
   }
-  
+
   unmute(): void {
     this.isMuted = false;
     this.notifyListeners(this.getStateWithMute());
   }
-  
+
   toggleMute(): void {
     this.isMuted ? this.unmute() : this.mute();
   }
-  
+
   isMutedState(): boolean {
     return this.isMuted;
   }
-  
+
   // ===== STATE ACCESS =====
-  
+
   getCurrentState(): TimelineState {
     return this.getStateWithMute();
   }
-  
+
   private getStateWithMute(): TimelineState {
     return {
       ...this.eventLoop.getCurrentState(),
-      isMuted: this.isMuted
+      isMuted: this.isMuted,
     };
   }
-  
+
   // ===== STATE SUBSCRIPTION (for React Context) =====
-  
+
   subscribe(listener: StateListener): () => void {
     this.stateListeners.add(listener);
     return () => this.stateListeners.delete(listener);
   }
-  
+
   private notifyListeners(state: TimelineState): void {
-    this.stateListeners.forEach(listener => listener(state));
+    this.stateListeners.forEach((listener) => listener(state));
   }
 }
 
@@ -249,6 +257,7 @@ type StateListener = (state: TimelineState) => void;
 ```
 
 **Key Mute Behavior**:
+
 - `mute()`: Display shows gray, EventLoop continues running
 - `unmute()`: Display shows current timeline state (catches up to latest instruction)
 - `loadInstructions()`: Does NOT clear mute state (user preference persists across instruction changes)
@@ -259,6 +268,7 @@ type StateListener = (state: TimelineState) => void;
 ### 2. EventLoop
 
 **Responsibilities**:
+
 - Tick through blocks using `requestAnimationFrame`
 - Track current block, elapsed time, loop count
 - Resolve random durations **per-loop** (new random values on each iteration)
@@ -267,33 +277,33 @@ type StateListener = (state: TimelineState) => void;
 ```typescript
 class EventLoop {
   private instructions: Instructions | null = null;
-  private currentSequence: Block[] = [];      // Current resolved sequence (random values populated)
+  private currentSequence: Block[] = []; // Current resolved sequence (random values populated)
   private currentBlockIndex: number = 0;
-  private elapsedInBlock: number = 0;         // ms elapsed in current block
+  private elapsedInBlock: number = 0; // ms elapsed in current block
   private loopCount: number = 0;
   private isPlaying: boolean = false;
   private rafId: number | null = null;
   private lastTimestamp: number = 0;
   private onStateChange: (state: TimelineState) => void;
-  
+
   constructor(onStateChange: (state: TimelineState) => void) {
     this.onStateChange = onStateChange;
   }
-  
+
   // ===== PUBLIC API =====
-  
+
   loadSequence(instructions: Instructions): void {
     // Validate sequence is not empty
     if (!instructions.sequence || instructions.sequence.length === 0) {
       console.warn('[EventLoop] Empty sequence provided, ignoring');
       return;
     }
-    
+
     // Stop any currently running animation
     if (this.isPlaying) {
       this.pause();
     }
-    
+
     this.instructions = instructions;
     this.currentSequence = this.resolveSequence(instructions.sequence);
     this.currentBlockIndex = 0;
@@ -301,7 +311,7 @@ class EventLoop {
     this.loopCount = 0;
     this.emitStateChange();
   }
-  
+
   play(): void {
     if (this.isPlaying || !this.currentSequence.length) return;
     this.isPlaying = true;
@@ -309,7 +319,7 @@ class EventLoop {
     this.tick();
     this.emitStateChange();
   }
-  
+
   pause(): void {
     if (!this.isPlaying) return;
     this.isPlaying = false;
@@ -319,7 +329,7 @@ class EventLoop {
     }
     this.emitStateChange();
   }
-  
+
   stop(): void {
     this.pause();
     this.currentBlockIndex = 0;
@@ -330,10 +340,10 @@ class EventLoop {
     this.instructions = null;
     this.emitStateChange();
   }
-  
+
   getCurrentState(): TimelineState {
     const currentBlock = this.currentSequence[this.currentBlockIndex] || null;
-    
+
     // Handle previousBlock for loop restarts
     let prevBlock: Block | null = null;
     if (this.currentBlockIndex > 0) {
@@ -343,7 +353,7 @@ class EventLoop {
       // Loop restart: previous block is last block of sequence
       prevBlock = this.currentSequence[this.currentSequence.length - 1];
     }
-    
+
     return {
       isPlaying: this.isPlaying,
       currentBlockIndex: this.currentBlockIndex,
@@ -352,60 +362,60 @@ class EventLoop {
       elapsedInBlock: this.elapsedInBlock,
       loopCount: this.loopCount,
       progress: currentBlock ? this.elapsedInBlock / this.getBlockDuration(currentBlock) : 0,
-      isMuted: false  // Controller will add actual mute state
+      isMuted: false, // Controller will add actual mute state
     };
   }
-  
+
   // ===== PRIVATE: ANIMATION LOOP =====
-  
+
   private tick = (): void => {
     if (!this.isPlaying) return;
-    
+
     const now = performance.now();
     const deltaMs = now - this.lastTimestamp;
     this.lastTimestamp = now;
-    
+
     this.advanceTime(deltaMs);
-    
+
     this.rafId = requestAnimationFrame(this.tick);
   };
-  
+
   private advanceTime(deltaMs: number): void {
     const currentBlock = this.currentSequence[this.currentBlockIndex];
     if (!currentBlock) {
       this.pause();
       return;
     }
-    
+
     this.elapsedInBlock += deltaMs;
     const blockDuration = this.getBlockDuration(currentBlock);
-    
+
     // Check if block is complete
     if (this.elapsedInBlock >= blockDuration) {
       this.moveToNextBlock();
     }
-    
+
     this.emitStateChange();
   }
-  
+
   private moveToNextBlock(): void {
     this.currentBlockIndex++;
     this.elapsedInBlock = 0;
-    
+
     // Check if sequence is complete
     if (this.currentBlockIndex >= this.currentSequence.length) {
       this.handleSequenceComplete();
     }
   }
-  
+
   private handleSequenceComplete(): void {
     if (!this.instructions) {
       this.pause();
       return;
     }
-    
+
     const { loop } = this.instructions;
-    
+
     if (loop === true) {
       // Infinite loop: restart with new random values
       this.restartLoop();
@@ -417,27 +427,27 @@ class EventLoop {
       this.pause();
     }
   }
-  
+
   private restartLoop(): void {
     this.loopCount++;
     this.currentBlockIndex = 0;
     this.elapsedInBlock = 0;
-    
+
     // Re-resolve random durations for new loop iteration
     if (this.instructions) {
       this.currentSequence = this.resolveSequence(this.instructions.sequence);
     }
   }
-  
+
   // ===== PRIVATE: RANDOM VALUE RESOLUTION =====
-  
+
   private resolveSequence(sequence: Block[]): Block[] {
-    return sequence.map(block => ({
+    return sequence.map((block) => ({
       ...block,
-      duration: this.resolveDuration(block.duration)
+      duration: this.resolveDuration(block.duration),
     }));
   }
-  
+
   private resolveDuration(duration: number | RandomRange): number {
     if (typeof duration === 'number') {
       return duration;
@@ -445,12 +455,12 @@ class EventLoop {
     // Random range: pick value between min and max
     return Math.floor(Math.random() * (duration.max - duration.min + 1)) + duration.min;
   }
-  
+
   private getBlockDuration(block: Block): number {
     // Duration should already be resolved to number by resolveSequence()
     return typeof block.duration === 'number' ? block.duration : block.duration.max;
   }
-  
+
   private emitStateChange(): void {
     this.onStateChange(this.getCurrentState());
   }
@@ -468,11 +478,11 @@ interface TimelineState {
   isPlaying: boolean;
   currentBlockIndex: number;
   currentBlock: Block | null;
-  previousBlock: Block | null;    // Needed for transition "from" color
-  elapsedInBlock: number;         // ms elapsed in current block
-  loopCount: number;              // Number of completed loops (0 = first play)
-  progress: number;               // 0.0 → 1.0 progress through current block
-  isMuted: boolean;               // User mute state (display shows gray when true)
+  previousBlock: Block | null; // Needed for transition "from" color
+  elapsedInBlock: number; // ms elapsed in current block
+  loopCount: number; // Number of completed loops (0 = first play)
+  progress: number; // 0.0 → 1.0 progress through current block
+  isMuted: boolean; // User mute state (display shows gray when true)
 }
 ```
 
@@ -483,6 +493,7 @@ When `currentBlock.isTransition === true`, we need to fade **from** `previousBlo
 Users can pause their display (show gray) while the EventLoop continues running. This allows them to "catch up" to the latest instruction when they resume, rather than resuming from the exact moment they paused. Essential for live event synchronization.
 
 **Edge Case Handling**:
+
 - **First block with `isTransition: true`**: No previous block exists
   - **Fallback**: Fade from current color (gray initially)
 - **Loop restart**: Previous block is the **last block** of the sequence
@@ -508,14 +519,14 @@ interface TimelineContextValue {
 export function TimelineProvider({ children }: { children: React.ReactNode }) {
   const controllerRef = useRef<Controller>(new Controller());
   const [state, setState] = useState<TimelineState>(controllerRef.current.getCurrentState());
-  
+
   useEffect(() => {
     const unsubscribe = controllerRef.current.subscribe((newState) => {
       setState(newState);
     });
     return unsubscribe;
   }, []);
-  
+
   return (
     <TimelineContext.Provider value={{ controller: controllerRef.current, state }}>
       {children}
@@ -549,34 +560,34 @@ import { StyleSheet } from 'react-native';
 export default function Display({ children }: { children?: React.ReactNode }) {
   const { state } = useTimeline();
   const colorValue = useSharedValue('gray');  // Initial backdrop color
-  
+
   useEffect(() => {
     // Priority 1: If muted, always show gray (user paused display)
     if (state.isMuted) {
       colorValue.value = 'gray';
       return;
     }
-    
+
     // Priority 2: Handle stop state - revert to gray
     if (!state.isPlaying && state.currentBlockIndex === 0 && state.loopCount === 0 && !state.currentBlock) {
       colorValue.value = 'gray';
       return;
     }
-    
+
     if (!state.currentBlock) {
       // No block loaded, stay at current color
       return;
     }
-    
+
     const { currentBlock, previousBlock } = state;
-    
+
     if (currentBlock.isTransition && previousBlock) {
       // Smooth transition: fade from previousBlock.color to currentBlock.color
       const toColor = currentBlock.color;
-      const duration = typeof currentBlock.duration === 'number' 
-        ? currentBlock.duration 
+      const duration = typeof currentBlock.duration === 'number'
+        ? currentBlock.duration
         : currentBlock.duration.max; // Fallback (should be resolved by EventLoop)
-      
+
       // Start fade immediately
       colorValue.value = withTiming(toColor, {
         duration,
@@ -585,10 +596,10 @@ export default function Display({ children }: { children?: React.ReactNode }) {
     } else if (currentBlock.isTransition && !previousBlock) {
       // First block with transition: fade from black (or current color)
       const toColor = currentBlock.color;
-      const duration = typeof currentBlock.duration === 'number' 
-        ? currentBlock.duration 
+      const duration = typeof currentBlock.duration === 'number'
+        ? currentBlock.duration
         : currentBlock.duration.max;
-      
+
       colorValue.value = withTiming(toColor, {
         duration,
         easing: Easing.inOut(Easing.ease)
@@ -598,11 +609,11 @@ export default function Display({ children }: { children?: React.ReactNode }) {
       colorValue.value = currentBlock.color;
     }
   }, [state.currentBlockIndex, state.currentBlock, state.isPlaying, state.isMuted]);
-  
+
   const animatedStyle = useAnimatedStyle(() => ({
     backgroundColor: colorValue.value
   }));
-  
+
   return (
     <Animated.View style={[styles.backdrop, animatedStyle]}>
       {children}
@@ -623,6 +634,7 @@ const styles = StyleSheet.create({
 **Key Decision: When to Trigger Fade**
 
 The `useEffect` dependencies are `[state.currentBlockIndex, state.currentBlock, state.isPlaying, state.isMuted]`, meaning:
+
 - **Priority check**: If `isMuted === true`, show gray immediately (user paused)
 - Fade starts **immediately** when a new block becomes active (if not muted)
 - Reanimated interpolates over `duration` milliseconds
@@ -671,11 +683,11 @@ export default function PartyScreen() {
   const { controller } = useTimeline();
   const { lastLightEvent } = usePartyWebSocket(partyWSURL, id, userId);
   const [isUserPlaying, setIsUserPlaying] = useState(true);
-  
+
   // Handle incoming WebSocket events (always processed, even when muted)
   useEffect(() => {
     if (!lastLightEvent) return;
-    
+
     if (lastLightEvent.group === 'solid') {
       // Instant color change (backward compatible)
       // Auto-plays immediately, overrides any active effect
@@ -687,13 +699,13 @@ export default function PartyScreen() {
         ],
         loop: false
       });
-    } 
+    }
     else if (lastLightEvent.name === 'twinkle') {
       // Load twinkle effect (overrides solid color if active)
       controller.loadInstructions(twinkleInstructions);
     }
   }, [lastLightEvent]);
-  
+
   // User play/pause button
   const togglePlayPause = () => {
     if (isUserPlaying) {
@@ -703,14 +715,14 @@ export default function PartyScreen() {
     }
     setIsUserPlaying(!isUserPlaying);
   };
-  
+
   return (
     <Display>
       <Pressable onPress={togglePlayPause}>
-        <FontAwesome6 
-          name={isUserPlaying ? 'pause' : 'play'} 
-          size={55} 
-          color="white" 
+        <FontAwesome6
+          name={isUserPlaying ? 'pause' : 'play'}
+          size={55}
+          color="white"
         />
       </Pressable>
       {/* Other UI elements */}
@@ -719,7 +731,8 @@ export default function PartyScreen() {
 }
 ```
 
-**Key behavior**: 
+**Key behavior**:
+
 - Every `loadInstructions()` call immediately overrides what's playing—no need to manually stop first
 - Instructions are processed even when user has muted display
 - User mute state persists across instruction changes (if muted, stays muted)
@@ -736,22 +749,22 @@ export const twinkleInstructions: Instructions = {
       id: 'dark-wait',
       color: 'black',
       duration: { min: 1000, max: 5000 },
-      isTransition: false
+      isTransition: false,
     },
     {
       id: 'fade-to-white',
       color: 'white',
       duration: { min: 1000, max: 3000 },
-      isTransition: true
+      isTransition: true,
     },
     {
       id: 'fade-to-black',
       color: 'black',
       duration: { min: 1000, max: 3000 },
-      isTransition: true
-    }
+      isTransition: true,
+    },
   ],
-  loop: true
+  loop: true,
 };
 ```
 
@@ -766,6 +779,7 @@ The architecture distinguishes between **user-level mute** and **system-level pa
 **Scenario**: User wants to pause their display mid-event while server continues sending instructions.
 
 **Behavior**:
+
 - `controller.mute()` → Display shows gray
 - EventLoop continues running (ticks through blocks normally)
 - New instructions from server are processed immediately (override current effect)
@@ -774,6 +788,7 @@ The architecture distinguishes between **user-level mute** and **system-level pa
 **Why**: Live event lighting requires users to "catch up" to the current state, not resume from where they paused. Similar to unmuting a livestream.
 
 **Example Flow**:
+
 ```
 Time 0s:   User joins party, twinkle effect playing
 Time 5s:   User presses pause → controller.mute()
@@ -789,6 +804,7 @@ Time 15s:  User presses play → controller.unmute()
 ```
 
 **Key Properties**:
+
 - Mute state persists across instruction changes
 - Zero "instruction queue" management needed
 - Simple mental model: "hide display but stay in sync"
@@ -798,12 +814,14 @@ Time 15s:  User presses play → controller.unmute()
 **Scenario**: Programmatic pause/resume (e.g., app goes to background, debugging, or implementing custom resume-from-pause-point behavior)
 
 **Behavior**:
+
 - `controller.pause()` → EventLoop stops ticking (RAF loop cancelled)
 - Current block/progress preserved exactly
 - New instructions arriving during pause are processed (override current state)
 - `controller.play()` → EventLoop resumes from saved position
 
 **Why**: For cases where you need to freeze the timeline at a specific moment. Not typical for live events, but useful for:
+
 - App lifecycle management (pause when backgrounded)
 - Debugging/development
 - Advanced UX patterns requiring exact resume-from-pause-point
@@ -812,18 +830,19 @@ Time 15s:  User presses play → controller.unmute()
 
 ### Comparison Table
 
-| Feature | User Mute | System Pause |
-|---------|-----------|--------------|
-| **Display** | Gray | Last color |
-| **EventLoop** | Running | Stopped |
-| **New Instructions** | Processed immediately | Processed on next play() |
-| **Resume Behavior** | Show current state | Resume from pause point |
-| **Use Case** | User wants to hide display | App backgrounded, debugging |
-| **API** | `mute()` / `unmute()` | `pause()` / `play()` |
+| Feature              | User Mute                  | System Pause                |
+| -------------------- | -------------------------- | --------------------------- |
+| **Display**          | Gray                       | Last color                  |
+| **EventLoop**        | Running                    | Stopped                     |
+| **New Instructions** | Processed immediately      | Processed on next play()    |
+| **Resume Behavior**  | Show current state         | Resume from pause point     |
+| **Use Case**         | User wants to hide display | App backgrounded, debugging |
+| **API**              | `mute()` / `unmute()`      | `pause()` / `play()`        |
 
 ### Stop (Session End)
 
 **Behavior**:
+
 - `controller.stop()` → EventLoop cleared, display gray
 - All state reset (blocks, progress, loops, mute)
 - Use when session ends (user leaves party)
@@ -839,6 +858,7 @@ Time 15s:  User presses play → controller.unmute()
 **Solution**: EventLoop detects static blocks and skips the tick loop entirely.
 
 **Static Block Definition**:
+
 ```typescript
 {
   sequence: [{ color: 'red', duration: Infinity, isTransition: false }],
@@ -847,6 +867,7 @@ Time 15s:  User presses play → controller.unmute()
 ```
 
 **Criteria for static optimization**:
+
 - Single block in sequence
 - `isTransition: false` (no fade)
 - `duration: Infinity` (never expires)
@@ -860,16 +881,16 @@ Time 15s:  User presses play → controller.unmute()
 // In EventLoop.play()
 play(): void {
   if (this.isPlaying || !this.currentSequence.length) return;
-  
+
   this.isPlaying = true;
-  
+
   // Detect static block (infinite duration, no transition, no loop)
   if (this.isStaticBlock()) {
     // Fast path: emit state once, no tick loop
     this.emitStateChange();
     return; // No RAF started
   }
-  
+
   // Animated path: start tick loop
   this.lastTimestamp = performance.now();
   this.tick();
@@ -880,10 +901,10 @@ private isStaticBlock(): boolean {
   // Only optimize single-block, non-looping, infinite-duration sequences
   if (this.currentSequence.length !== 1) return false;
   if (this.instructions?.loop) return false;
-  
+
   const block = this.currentSequence[0];
   const duration = typeof block.duration === 'number' ? block.duration : Infinity;
-  
+
   return (
     !block.isTransition &&
     duration === Infinity
@@ -894,11 +915,13 @@ private isStaticBlock(): boolean {
 ### Finite Duration Blocks
 
 **Non-static finite blocks** (e.g., `{ color: 'red', duration: 5000, isTransition: false }`):
+
 - **Do use RAF loop**: EventLoop ticks for 5000ms, then stops
 - **Why not optimize?**: `setTimeout()` could work, but adds complexity (two timing mechanisms)
 - **Performance impact**: Minimal—5 seconds of RAF ticks is negligible
 
 **Behavior after finite block completes**:
+
 - EventLoop pauses (stops ticking)
 - Color stays at last block's color until new instructions loaded
 - `state.isPlaying` becomes `false`
@@ -919,6 +942,7 @@ stop(): void {
 **Result**: State resets to index 0, but Display still shows last color until new instructions loaded.
 
 **Display clears color on stop**:
+
 ```typescript
 // Stop behavior is handled by checking if currentBlock is null after stop()
 // EventLoop.stop() should clear currentBlock to signal Display to reset
@@ -927,22 +951,24 @@ stop(): void {
 ### Usage Examples
 
 **Static solid color** (optimized, zero RAF):
+
 ```typescript
 controller.loadInstructions({
   id: 'solid-red',
   sequence: [{ color: 'red', duration: Infinity, isTransition: false }],
-  loop: false
+  loop: false,
 });
 controller.play();
 // EventLoop emits state once, no tick loop, stays red forever
 ```
 
 **Finite static block** (uses RAF for duration):
+
 ```typescript
 controller.loadInstructions({
   id: 'red-flash',
   sequence: [{ color: 'red', duration: 500, isTransition: false }],
-  loop: false
+  loop: false,
 });
 controller.play();
 // EventLoop ticks for 500ms, then pauses
@@ -950,6 +976,7 @@ controller.play();
 ```
 
 **Stop clears to default**:
+
 ```typescript
 controller.stop();
 // EventLoop clears sequence, currentBlock becomes null
@@ -958,11 +985,11 @@ controller.stop();
 
 ### Performance Impact
 
-| Scenario | RAF Overhead | Memory |
-|----------|--------------|--------|
-| Static infinite block | **Zero** (no RAF loop) | 1 state object (~200 bytes) |
-| Finite static block | 500ms @ 60fps = 30 ticks | 1 state object |
-| Twinkle (infinite loop) | Continuous @ 60fps | 3 block objects + state |
+| Scenario                | RAF Overhead             | Memory                      |
+| ----------------------- | ------------------------ | --------------------------- |
+| Static infinite block   | **Zero** (no RAF loop)   | 1 state object (~200 bytes) |
+| Finite static block     | 500ms @ 60fps = 30 ticks | 1 state object              |
+| Twinkle (infinite loop) | Continuous @ 60fps       | 3 block objects + state     |
 
 **Key win**: Solid colors (most common operator action) have zero ongoing CPU cost.
 
@@ -985,7 +1012,7 @@ controller.stop();
 ```typescript
 private emitStateChange(): void {
   const newState = this.getCurrentState();
-  
+
   // Compare with previous state (omit for MVP, add if performance issues arise)
   // if (this.isStateDifferent(this.lastEmittedState, newState)) {
     this.onStateChange(newState);
@@ -1001,6 +1028,7 @@ private emitStateChange(): void {
 - No JS ↔ Native bridge overhead per frame
 
 **Why Reanimated over `Animated` API**:
+
 - Native driver: runs entirely on UI thread
 - Better performance on Android (less jank)
 - Smooth even when JS thread is busy (WebSocket events, state updates)
@@ -1031,6 +1059,7 @@ useEffect(() => {
 ```
 
 **Result**: React re-renders only when:
+
 - Block index changes (every 1-5 seconds for twinkle)
 - Playing status changes (play/pause/stop)
 - Mute status changes (mute/unmute)
@@ -1054,7 +1083,12 @@ useEffect(() => {
 // In Display component
 useEffect(() => {
   // Handle stop state: revert to gray
-  if (!state.isPlaying && state.currentBlockIndex === 0 && state.loopCount === 0 && !state.currentBlock) {
+  if (
+    !state.isPlaying &&
+    state.currentBlockIndex === 0 &&
+    state.loopCount === 0 &&
+    !state.currentBlock
+  ) {
     colorValue.value = 'gray';
     return;
   }
@@ -1071,8 +1105,8 @@ useEffect(() => {
 ```typescript
 sequence: [
   { color: 'white', duration: 2000, isTransition: false },
-  { color: 'black', duration: 2000, isTransition: true }  // Should fade from white
-]
+  { color: 'black', duration: 2000, isTransition: true }, // Should fade from white
+];
 // Loop restarts → first block is white again, should it fade from black?
 ```
 
@@ -1099,6 +1133,7 @@ if (!instructions.sequence || instructions.sequence.length === 0) {
 **Scenario**: Twinkle is playing (fading to white), server sends new effect (solid red)
 
 **Behavior**:
+
 - `controller.loadInstructions(newEffect)` immediately stops current animation
 - Calls `eventLoop.loadSequence()` which pauses active RAF loop
 - New effect starts immediately via auto-play
@@ -1107,6 +1142,7 @@ if (!instructions.sequence || instructions.sequence.length === 0) {
 **Result**: New instructions always override active animations—no queuing, no waiting for current effect to finish
 
 **Implementation**:
+
 ```typescript
 // In EventLoop.loadSequence()
 loadSequence(instructions: Instructions): void {
@@ -1131,7 +1167,8 @@ loadInstructions(instructions: Instructions): void {
 
 **Why**: Provides clear visual feedback that playback stopped (not just paused at current color)
 
-**Implementation**: 
+**Implementation**:
+
 - EventLoop.stop() clears `currentSequence` and `instructions` (makes `currentBlock` null)
 - Display detects null `currentBlock` with stopped state and sets `colorValue = 'gray'`
 
@@ -1142,6 +1179,7 @@ loadInstructions(instructions: Instructions): void {
 **Scenario**: User mutes display, EventLoop continues, new instructions arrive, user unmutes
 
 **Example**:
+
 ```
 1. Twinkle playing (black → white loop)
 2. User mutes → Display shows gray
@@ -1166,9 +1204,9 @@ loadInstructions(instructions: Instructions): void {
 
 ```typescript
 sequence: [
-  { color: 'black', duration: 0, isTransition: false },  // Instant black
-  { color: 'white', duration: 2000, isTransition: true } // Fade to white over 2s
-]
+  { color: 'black', duration: 0, isTransition: false }, // Instant black
+  { color: 'white', duration: 2000, isTransition: true }, // Fade to white over 2s
+];
 ```
 
 This is valid and works as expected.
@@ -1180,6 +1218,7 @@ This is valid and works as expected.
 ### Unit Tests
 
 **EventLoop**:
+
 - Block advancement timing
 - Random duration resolution (seed Math.random for determinism)
 - Loop count tracking
@@ -1187,6 +1226,7 @@ This is valid and works as expected.
 - State emission on block change
 
 **Controller**:
+
 - Load instructions → EventLoop receives correct data
 - Play/pause/stop → EventLoop state reflects correctly
 - Mute/unmute → isMuted flag updates correctly
@@ -1198,6 +1238,7 @@ This is valid and works as expected.
 ### Integration Tests
 
 **Display Component**:
+
 - Instant color changes reflect immediately
 - Transitions trigger `withTiming()` with correct duration
 - Fallback to default color when no instructions loaded
@@ -1205,6 +1246,7 @@ This is valid and works as expected.
 - Unmuting shows current color immediately
 
 **Timeline Provider**:
+
 - Context updates trigger re-renders in consumers
 - Subscription cleanup on unmount
 - Mute state changes propagate to consumers
@@ -1212,6 +1254,7 @@ This is valid and works as expected.
 ### Manual Testing (Essential)
 
 **Twinkle Effect**:
+
 1. Load twinkle instructions
 2. Press play
 3. Verify:
@@ -1222,6 +1265,7 @@ This is valid and works as expected.
    - Loop repeats with different timings each iteration
 
 **Mute Behavior**:
+
 1. Start twinkle effect
 2. Press pause (mute) → gray screen
 3. Wait 5 seconds (EventLoop still running)
@@ -1230,6 +1274,7 @@ This is valid and works as expected.
 6. Verify no twinkle animation (new instruction overrode it)
 
 **Edge Cases**:
+
 - Play → Pause mid-fade → Play again (should resume smoothly)
 - Stop mid-loop → State resets to beginning
 - Load new effect mid-twinkle → Instant switch (no crash)
@@ -1264,6 +1309,7 @@ interface Block {
 ### Visual Timeline Editor (Operator Dashboard)
 
 Drag-and-drop interface to create custom effects:
+
 - Timeline scrubber (seek to specific time)
 - Block duration adjustment
 - Color picker for each block
@@ -1326,7 +1372,7 @@ if (lastLightEvent.group === 'solid') {
   controller.loadInstructions({
     id: `solid-${lastLightEvent.name}`,
     sequence: [{ color: lastLightEvent.name, duration: Infinity, isTransition: false }],
-    loop: false
+    loop: false,
   });
   // Auto-plays immediately
 }
@@ -1379,12 +1425,14 @@ apps/mobile/src/
 ## Success Metrics
 
 ### Performance
+
 - ✅ EventLoop ticks < 5ms per frame (avg)
 - ✅ No dropped frames during twinkle on iPhone 8 / mid-range Android
 - ✅ Reanimated animations run at 60fps
 - ✅ Static blocks have zero RAF overhead
 
 ### Functionality
+
 - ✅ Twinkle loops infinitely with per-loop random timing
 - ✅ Smooth fade transitions (no visible stepping)
 - ✅ Instant color changes work (backward compatible)
@@ -1394,6 +1442,7 @@ apps/mobile/src/
 - ✅ **Unmute shows current timeline state (catch-up behavior)**
 
 ### Code Quality
+
 - ✅ EventLoop unit tests pass (block advancement, looping, random resolution)
 - ✅ No memory leaks (RAF cleaned up, subscriptions removed)
 - ✅ TypeScript strict mode (no `any`, no unchecked indexed access)
@@ -1413,6 +1462,7 @@ Before starting implementation, confirm:
 - [ ] **Mute behavior acceptable (EventLoop runs, Display shows gray, catch-up on unmute)**
 
 **Once approved, we can proceed with implementation in the following order**:
+
 1. TypeScript interfaces (`timeline/types.ts`)
 2. EventLoop class (`timeline/EventLoop.ts`)
 3. Controller class with mute support (`timeline/Controller.ts`)
@@ -1421,4 +1471,3 @@ Before starting implementation, confirm:
 6. Integration into party screen with mute toggle (`app/party/[id].tsx`)
 7. Unit tests for EventLoop and Controller
 8. Manual testing with twinkle effect and mute behavior
-
