@@ -20,7 +20,7 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
     "turbo": "latest",
-    "typescript": "^5.0.0"
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=18"
