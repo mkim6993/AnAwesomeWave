@@ -27,15 +27,15 @@
   },
   "lint-staged": {
     "apps/mobile/**/*.{js,jsx,ts,tsx}": [
-      "bash -c 'cd apps/mobile && eslint --fix'",
+      "bash -c 'cd apps/mobile && pnpm exec eslint --fix \"$@\"' --",
       "prettier --write"
     ],
     "apps/server/**/*.{js,jsx,ts,tsx}": [
-      "bash -c 'cd apps/server && eslint --fix'",
+      "bash -c 'cd apps/server && pnpm exec eslint --fix \"$@\"' --",
       "prettier --write"
     ],
     "packages/shared/**/*.{js,jsx,ts,tsx}": [
-      "bash -c 'cd packages/shared && eslint --fix'",
+      "bash -c 'cd packages/shared && pnpm exec eslint --fix \"$@\"' --",
       "prettier --write"
     ],
     "*.{json,css,md}": [
