@@ -31,7 +31,7 @@
     "fastify-plugin": "^6.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@prisma/client": "^7.10.1",
     "@types/node": "^26.0.0",
     "@types/ws": "^8.18.2",
