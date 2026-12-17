@@ -84,3 +84,6 @@ dist
 # Docs directory
 /docs/CI_CD_GUIDE.md
 /docs/CI_CD_SETUP_SUMMARY.md
+
+/results/*
+/apps/server/results
